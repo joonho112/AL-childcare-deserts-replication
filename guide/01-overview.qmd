@@ -1,0 +1,153 @@
+# Overview
+
+This chapter is the conceptual map for everything that follows. It explains the
+question the paper asks, the three ways it measures child care access, the rule
+that turns an access score into a "desert," and what the analysis actually finds.
+Read it once and the rest of the guide — the data, the pipeline, the tables and
+figures — will fall into place.
+
+## The problem: a map that depends on the mapmaker
+
+A **child care desert** is, loosely, a place where too few licensed slots are
+within reach of too many young children. The idea is useful: it turns a diffuse
+worry about supply into something you can put on a map and hand to a policymaker.
+But almost every desert map you have seen was drawn the same way — pick one
+accessibility measure, pick one cutoff, shade the tracts below it, and publish.
+The map then gets read as a fact about the state.
+
+Here is the catch. The measure and the cutoff are *analyst choices*, not
+properties of Alabama. Change the measure and the same tract can flip from
+"underserved" to "adequate" without a single provider opening or closing. So how
+much of a desert map describes the world, and how much describes the method?
+
+This study answers that by holding the world fixed. The same **2,164** providers,
+the same **117,062** licensed day slots, the same **294,417** children under 5,
+the same road network, and the same **0.33** threshold feed three standard
+accessibility measures across Alabama's **1,436** census tracts (**1,409** of them
+carry positive under-5 demand and are eligible for reporting). Only the measure
+changes. Whatever moves across the three maps is an artifact of measurement; only
+what stays put is a robust feature of the state.
+
+## Three ways to measure access
+
+All three measures estimate **potential spatial access** — what a family *could*
+reach, given where providers and children sit on the road network — not which
+provider a family actually uses. They differ in how generously they credit a tract
+with nearby supply.
+
+- **PPR — the provider-to-population ratio.** Count the licensed day slots located
+  *inside* a tract and divide by the children under 5 who live there. It is a
+  "container" measure: simple, transparent, and blind to everything across the
+  tract boundary. A tract with no provider of its own reads as a desert even if a
+  large center sits one block away in the next tract. Families cross lines to get
+  to child care; PPR pretends they do not.
+
+- **2SFCA — the two-step floating catchment area** [@luo2003measures]. This fixes
+  the boundary problem in two passes. *Step one:* at each provider, add up all the
+  children who can reach it within a 15-minute drive, and form a supply-to-demand
+  ratio — capacity divided by the population competing for it. *Step two:* at each
+  tract, add up those ratios for every provider reachable within 15 minutes. The
+  result credits border-crossing and builds in competition, but it treats a
+  provider one minute away exactly like one fourteen minutes away — a flat,
+  all-or-nothing catchment.
+
+- **E2SFCA — the enhanced 2SFCA** [@luo2009enhanced]. Same two steps, but nearer
+  providers count for more. Each provider is weighted by travel time in stepped
+  bands — **1.00** for the first 0–5 minutes, **0.68** for 5–10, and **0.22** for
+  10–15 — so a center down the street contributes far more access than one at the
+  edge of the catchment. This graded distance decay is the most realistic of the
+  three, and it is the paper's **primary** measure.
+
+::: {.callout-note}
+"Potential" is the key word. These measures describe *reachability* — supply and
+demand connected by drive times — not enrollment, quality, cost, or whether a
+seat is actually open. A high score means access is possible, not guaranteed.
+:::
+
+## The 0.33 rule
+
+A tract is labeled a **desert** when its access score falls below **0.33 licensed
+day slots per child** — roughly one slot for every three young children, a
+common benchmark for "adequate" supply. The same rule (`score < 0.33`) is applied
+to all three measures, so any difference between the maps comes from the measure,
+never from a moving goalpost.
+
+One number puts the exercise in perspective: statewide, Alabama has about
+**0.398** slots per child — just *above* the desert line. The state sits right on
+the threshold, which is exactly why the measurement choice swings so many tracts.
+@fig-distributions shows the three distributions with the 0.33 line drawn in;
+notice how much mass piles up near the cutoff.
+
+![Accessibility-score distributions for the three measures, with the 0.33 desert threshold marked. Because Alabama sits so close to the line, small changes in how access is measured move many tracts across it.](assets/figures/F3.png){#fig-distributions}
+
+## The three research questions
+
+- **RQ1 — Distribution.** How is potential access to licensed child care
+  distributed across Alabama's tracts, and how large is the rural–urban gap?
+- **RQ2 — Correlates.** How does access covary with tract geography and
+  socioeconomic composition? These associations are **descriptive, not causal** —
+  the paper is careful never to claim that a covariate *causes* low access.
+- **RQ3 — Designation (the core question).** How much do desert *designations*
+  change when you vary the measure, the threshold, and the size of the catchment?
+  This is where the paper's argument lives.
+
+## What the paper finds
+
+Across the 1,409 reporting-eligible tracts, the three measures label very
+different numbers of deserts: **875 (62.1%)** under PPR, **647 (45.9%)** under
+2SFCA, and **690 (49.0%)** under E2SFCA. Same state, same threshold — yet **over
+50,000 children** move into or out of "desert" on the choice of measure alone.
+Under the primary E2SFCA measure, **51.2%** of Alabama's young children live in a
+desert tract.
+
+The measures also agree less than their shared label implies. Their three-way
+concordance is only moderate (Fleiss' κ = **0.556**), and PPR and E2SFCA — the
+simplest and the most refined — correlate at just **r = 0.13**. They are, in
+large part, measuring different things.
+
+Yet the geography is not arbitrary. The rural–urban divide is stark and stable:
+under E2SFCA the rural desert rate is **72.2%** against **17.0%** in urban tracts
+(a risk ratio of **4.24**), and mean access is **0.268** rural versus **0.648**
+urban. Deserts cluster in space rather than scattering at random (global Moran's
+I = **0.368**, Queen contiguity), and four counties — **Lowndes, Marshall,
+Pickens, and Wilcox** — are 100% desert under the primary measure. @fig-e2sfca-map
+shows the full E2SFCA picture.
+
+![Child care access under the primary E2SFCA measure, by census tract. Deserts (severe desert plus desert) concentrate in rural Alabama.](assets/figures/fig1-access-map.png){#fig-e2sfca-map}
+
+The takeaway is a distinction the paper builds its recommendation on: **how many**
+deserts there are is fragile — it swings by tens of thousands of children with the
+measure — but **which** places are deserts is far more stable. Partitioning the
+1,409 tracts by how robust their designation is yields **519 always-deserts**
+(underserved under every reasonable measure and threshold), **370
+threshold-sensitive** tracts near the margin, and **520 never-deserts**. The paper
+argues that this stability partition, not a single headline rate, is the honest
+thing to report.
+
+## What this package reproduces
+
+Everything above is reproducible from shipped artifacts — no number in the paper
+is taken on faith:
+
+- **`outputs/key_numbers.csv`** — a frozen registry of 109 headline values, the
+  single source of truth behind every number quoted in the paper and in this
+  guide.
+- **`outputs/tables/T1`–`T6`** and **`outputs/figures/F1`–`F8`** — the publication
+  tables and figures, shipped as both source (`.tex`/`.pdf`) and preview
+  (`.html`/`.png`).
+- The **28-step analysis pipeline** in `scripts/` and `R/`, annotated so you can
+  follow every methodological choice — from building the supply, demand, and
+  travel-time layers, through the three measures and the desert classification, to
+  the agreement, stability, and regression analyses that answer RQ1–RQ3.
+
+Each downstream chapter of this guide walks one phase of that pipeline. The
+[Accessibility measures](05-accessibility-measures.qmd) chapter is where PPR,
+2SFCA, and E2SFCA are actually computed; [Agreement and
+designation](07-agreement-and-designation.qmd) is where RQ3 is answered.
+
+## Where to go next
+
+Continue to [Getting started](02-getting-started.qmd) to set up your environment,
+choose a reproduction track, and verify the shipped results in a couple of
+commands. Readers who want to rebuild the analysis from source will then need the
+inputs described in [Data and access](03-data-and-access.qmd).

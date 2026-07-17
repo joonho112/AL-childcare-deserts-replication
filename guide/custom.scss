@@ -1,0 +1,15 @@
+/*-- scss:defaults --*/
+// University of Alabama crimson, used sparingly as the accent so the guide
+// reads as part of the same artifact family as the paper.
+$primary:    #9E1B32;
+$link-color: #9E1B32;
+
+/*-- scss:rules --*/
+pre.sourceCode {
+  font-size: 0.9em;
+}
+
+// Callout tint for the recurring "restricted data" and "reproducibility" notes.
+.callout {
+  border-left-width: 4px;
+}

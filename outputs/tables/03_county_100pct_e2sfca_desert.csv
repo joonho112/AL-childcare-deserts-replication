@@ -1,0 +1,5 @@
+county_fips,county_name,n_reporting_eligible_tracts,n_desert_e2sfca,total_under5,total_day_slots,day_slots_per_child,supply_gap_share_to_full_coverage
+01085,Lowndes County,4,4,575,45,0.0782608695652174,0.9217391304347826
+01095,Marshall County,26,26,7177,1029,0.14337466908178906,0.8566253309182109
+01107,Pickens County,6,6,944,343,0.3633474576271186,0.6366525423728814
+01131,Wilcox County,5,5,634,108,0.17034700315457413,0.8296529968454258

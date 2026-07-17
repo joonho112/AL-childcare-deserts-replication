@@ -1,0 +1,4 @@
+measure,desert_tracts,desert_rate_pct,denominator_tracts,note
+PPR,875,62.10,1409,container measure (in-tract slots per child)
+2SFCA,647,45.92,1409,binary 15-minute catchment
+E2SFCA,690,48.97,1409,stepped-decay 15-minute catchment (PRIMARY)

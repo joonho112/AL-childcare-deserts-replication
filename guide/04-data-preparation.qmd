@@ -1,0 +1,96 @@
+# Data preparation (Phase 0–1)
+
+This is the first working phase: it turns the raw inputs from [Data and access](03-data-and-access.qmd) into the canonical, privacy-minimized frames the rest of the pipeline consumes. Two habits run through all of it. First, **nothing is inherited on faith** — each script re-derives its numbers and refuses to write output unless its validation gates pass. Second, **the restricted detail is shed as early as possible** — direct identifiers and provider coordinates never travel further into the pipeline than they must. Six scripts do the work, in order.
+
+## Step 0.2 — Auditing the sources (`00-2_audit_sources.R`)
+
+Before deriving anything, the pipeline takes inventory. `00-2_audit_sources.R` opens every source asset, records its class, row and column counts, coordinate reference system, byte size, and SHA-256 hash, and writes the result to `provenance/` as the source manifest. It then runs pointed data-quality checks: it confirms the provider universe (2,167 registry rows, 2,164 geocoded, exactly 3 records absent from the geocoded layer), it catches a known defect in the legacy demand file where every tract carried the *same* under-five margin of error (the "MOE broadcast" bug that Step 1.2 repairs), and it certifies the 1,436-tract 2020 universe, freezing an explicit-vintage copy of the TIGER tracts for later steps to reconcile against. The aim is to make provenance inspectable and surface every data problem *before* it can contaminate a result.
+
+## Step 1.1 — The provider supply layer (`01-1_prepare_supply.R`)
+
+Step 1.1 builds the supply side. It reads the DHR registry (`programs_all`, 2,167 records) and the curated geocoded points, then keeps every registry record that has a curated coordinate. Three records have no usable coordinate and are dropped, leaving **2,164 analytic providers** and **117,062 licensed day slots** (155 slots belong to the three excluded records). Unrated QRIS programs are coalesced to Star 1 — a structural exemption in Alabama, not non-participation — so every provider carries a quality tier.
+
+The privacy minimization happens here, and it is deliberate in both directions. The analytic object is built from an **allowlist**: `facility_id` is the only identifier retained, alongside non-identifying attributes and the point geometry.
+
+```r
+# Deliberate allowlist: facility_id is the only row identifier retained.
+# Names, addresses, phone numbers, staff/contact fields, and license numbers
+# never enter the analytic object.
+supply_data <- tibble::tibble(
+  facility_id = included$facility_id,
+  region      = included$region,
+  county      = included$county,
+  facility_type = included$facility_type,
+  day_capacity  = as.numeric(included$day_capacity),
+  # ... non-identifying capacity, age, hours, and QRIS fields ...
+)
+```
+
+Then a **denylist scan** acts as a backstop: the script builds a pattern of forbidden column-name fragments and makes it a hard gate — if any denied name appears in the object about to be saved, the run stops and nothing is written.
+
+```r
+privacy_pattern <- paste(
+  c("facility_name", "address", "phone", "director", "consultant", "contact",
+    "licensee", "pastor", "license_number", "provider_id"),
+  collapse = "|"
+)
+stopifnot(
+  # ... universe, capacity, geometry, and CRS gates ...
+  !any(grepl(privacy_pattern, names(supply_sf), ignore.case = TRUE))
+)
+```
+
+::: {.callout-note}
+**Privacy minimization is enforced, not assumed.** The allowlist decides what may enter the analytic object; the denylist scan is a fail-closed backstop confirming it did. Together they guarantee that names, addresses, phones, personnel, and license numbers cannot reach any downstream file — the script aborts rather than serialize an identifier.
+:::
+
+## Step 1.2 — The under-five demand table (`01-2_prepare_demand.R`)
+
+Demand is the number of children under 5 in each tract. The Census reports this in two sex-specific cells — `B01001_003` (male under 5) and `B01001_027` (female under 5) — which the script sums to a statewide **294,417 children** across the 2020 TIGER tracts.
+
+The interesting part is the uncertainty. Each ACS estimate carries a margin of error (MOE), and the two sex-specific MOEs must be combined into one for the total — but you cannot simply add them. The male and female counts come from independent samples, so their sampling errors are independent, and independent errors combine through their *variances*, not their magnitudes. Adding the MOEs would overstate the result; the correct rule is root-sum-of-squares (adding in quadrature), which the demand step applies as `moe_sum_rss(under5_maleM, under5_femaleM)`. The helper lives in `R/fct_moe.R`:
+
+```r
+#' Combine independent count margins of error by root-sum-of-squares.
+moe_sum_rss <- function(...) {
+  components <- list(...)
+  # ... numeric and equal-length checks ...
+  matrix_moe <- do.call(cbind, components)
+  # Combine in quadrature across each row: sqrt(sum of squares).
+  # na.rm = FALSE means any NA component propagates to an NA result --
+  # a deliberate choice never to understate combined uncertainty.
+  sqrt(rowSums(matrix_moe^2, na.rm = FALSE))
+}
+```
+
+Applied tract by tract (rather than broadcasting one statewide scalar, as the legacy file did), this yields genuinely tract-varying MOEs. The pipeline then screens reliability with a coefficient of variation. The companion helper `moe_cv()` computes `CV = (MOE / 1.645) / estimate` — where 1.645 converts a 90%-confidence ACS MOE into a standard error — and `flag_high_cv()` flags any tract above the conventional 0.40 cutoff. **605 tracts exceed CV 0.40** and are flagged as unreliable. The 27 tracts with zero children get `CV = NA` rather than a fabricated value, because a CV is undefined at a zero estimate.
+
+## Step 1.3 — Tract covariates (`01-3_prepare_covariates.R`)
+
+Step 1.3 assembles the **12 socioeconomic covariates** (poverty, SNAP receipt, public assistance for children, unemployment, female labor-force participation, minority share, Hispanic share, median household income, no-vehicle households, long commutes, no internet access, and rent burden) plus geographic covariates (tract area, population density, and urban overlap). Rates are rebuilt from raw ACS estimate/margin components using the Census subset-ratio formula, and each rate is validated to lie in `[0, 1]` — a gate that stops the run if any derived proportion falls outside its logical range.
+
+The urban/rural split needs an area calculation, and area math demands an equal-area projection. The script therefore transforms tracts and 2020 urban areas into **EPSG:5070** (a US-wide equal-area system) before intersecting them, so overlap is measured in honest square kilometers rather than distorted degrees. A tract is labeled urban when at least 50% of its area overlaps an urban area.
+
+## Step 1.4 — Routed travel times (`01-4_setup_osrm.sh` + `01-4_prepare_routed_od.R`)
+
+Accessibility depends on travel time, so this step routes real trips over a real road network. The shell script `01-4_setup_osrm.sh` builds a **local OSRM v26.7.3** routing server from the pinned Geofabrik Alabama extract — verifying the PBF's MD5 and SHA-256, the routing profile hash, and the backend version before it will serve anything — so the road network is byte-for-byte the one the study used. The R script then routes origin–destination trips from each tract's 2020 population-weighted center to each provider.
+
+Routing every tract to every provider would be wasteful, so pairs are restricted with a deliberately generous **165-km straight-line prefilter**; the script separately confirms no pair beyond it could have routed in under 90 minutes. That leaves **1,430,357 tract-to-provider pairs** actually routed. When OSRM cannot connect a pair, the trip is recorded as an explicit `"unreachable"` status — never a guessed distance or an assumed speed:
+
+```r
+routing_status = data.table::fifelse(
+  is.na(duration_s) | is.na(route_distance_m),
+  "unreachable",
+  "ok"
+)
+```
+
+Keeping nulls honest matters: recoding an unreachable pair as a long trip would invent access that does not exist. On the reachability side, **198 tracts have no provider within 15 minutes, 22 within 30 minutes, and 0 within 60 minutes** — nearly all of Alabama can reach at least one provider within an hour's drive.
+
+## Step 1.5 — Master frames and the denominator rulebook (`01-5_build_master_frames.R`)
+
+The final step of Phase 1 joins supply, demand, covariates, and routed travel times into two canonical objects — a tract master frame and a provider master frame — and runs join audits confirming that every key lines up and no row is lost or duplicated. It also writes down the **denominator rulebook**, which every later rate obeys.
+
+The spatial base is **1,436 tracts** and never changes; it is what maps and spatial models use. But desert *rates* are demand-normalized, and a rate has no meaning where there are no children. So of the 1,436 tracts, **1,409 have positive under-five demand** and the **27 zero-demand tracts are excluded from reported desert-rate denominators** — their score is stored as `NA`, never silently recoded to zero. That keeps two genuinely different things apart: a tract with *no children to serve* (an undefined denominator) versus a tract with *children but no reachable supply* (a real zero-access outcome). Later chapters can never confuse one for the other.
+
+With the analytic frames built and their universe rules fixed, the pipeline is ready to compute the three accessibility measures at the heart of the paper: [Accessibility measures](05-accessibility-measures.qmd).

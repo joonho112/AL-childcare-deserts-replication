@@ -1,0 +1,166 @@
+# Agreement, discordance, and stability (Phase 4)
+
+This is the heart of the paper's third research question: **how much does a
+tract's desert label depend on the measurement choice you make?** The
+[accessibility measures](05-accessibility-measures.qmd) gave every eligible
+tract three scores; the [descriptive chapter](06-descriptive-and-clustering.qmd)
+showed how differently those scores are distributed. Phase 4 now confronts them
+directly. Four scripts — `04-1` through `04-4` — quantify where the measures
+agree, where they disagree, and, most importantly, which tracts keep the same
+label no matter how you draw the line.
+
+Every number below is computed on the **1,409 eligible tracts** (those with
+nonzero estimated under-5 demand) and quoted from `outputs/key_numbers.csv`.
+
+## Continuous and binary agreement
+
+`scripts/04-1_correlation_agreement.R` asks the question two ways. Do the
+continuous *scores* line up, and do the binary *desert labels* line up?
+
+For the scores it reports Pearson $r$ (linear agreement) and Spearman $\rho$
+(rank agreement). The result is stark. The provider-to-population ratio and the
+distance-decayed E2SFCA measure are almost unrelated — **Pearson $r = 0.127$** —
+while the two floating-catchment measures are nearly the same instrument:
+**2SFCA vs E2SFCA $r = 0.962$**. Whatever the PPR is measuring, it is not what
+E2SFCA measures.
+
+For the labels it uses **Cohen's kappa** on each pair and **Fleiss' kappa**
+across all three measures at once. Kappa matters because raw agreement is
+misleading: when most tracts share a label, two measures can agree three-quarters
+of the time purely by chance. Kappa is **agreement corrected for chance** — it
+subtracts the agreement you would expect from the two measures' marginal rates
+and rescales what is left, so 0 means "no better than chance" and 1 means
+"perfect" [@cohen1960coefficient; @fleiss1971measuring]. The helper
+`cohen_kappa_manual()` in `R/fct_agreement.R` makes the correction explicit:
+
+```r
+observed <- mean(x == y)
+p_x <- mean(x)
+p_y <- mean(y)
+expected <- p_x * p_y + (1 - p_x) * (1 - p_y)
+(observed - expected) / (1 - expected)
+```
+
+The pairwise kappas echo the correlations. PPR versus E2SFCA agree only
+moderately (**Cohen $\kappa = 0.451$**), whereas 2SFCA and E2SFCA are close to
+interchangeable (**$\kappa = 0.828$**). Pooling all three gives a
+**three-method Fleiss $\kappa = 0.556$** — a level of agreement that sounds
+respectable until you remember it is being dragged down almost entirely by one
+measure.
+
+The confidence intervals are where the code earns its keep. They come from a
+**2,000-replicate joint-tract percentile bootstrap** (seed `41012026`). The word
+*joint* is the point: each tract carries three correlated scores, so the bootstrap
+resamples **whole tracts** — one index applied to every measure at once — rather
+than resampling each measure independently:
+
+```r
+for (b in seq_len(BOOTSTRAP_REPLICATES)) {
+  index <- sample.int(EXPECTED_ELIGIBLE, EXPECTED_ELIGIBLE, replace = TRUE)
+  sampled_scores  <- scores[index, , drop = FALSE]
+  sampled_ratings <- ratings[index, , drop = FALSE]
+  # ... recompute every correlation and kappa on the same sampled tracts
+}
+```
+
+Resampling tracts preserves the within-tract dependence across measures, so the
+intervals reflect how the three scores actually move together. Treating the
+measures as independent draws would understate that coupling and hand you falsely
+tight intervals.
+
+## Discordance: the same tract, opposite verdicts
+
+A kappa summarizes disagreement into a single number, but it hides the most
+revealing part — *which* tracts flip, and *why*.
+`scripts/04-4_discordance_analysis.R` partitions the eligible tracts into the
+four PPR-by-E2SFCA cells and studies the two off-diagonal groups: tracts that are
+deserts under one measure but not the other. They turn out to be driven by
+**opposite mechanisms**.
+
+- **PPR-only deserts — 287 tracts, about 67.6% urban.** PPR counts only providers
+  physically *contained* in the tract, so it flags these as deserts. But they sit
+  on a mean of roughly **3,214 licensed slots reachable within 15 minutes**. The
+  capacity is real; it is simply just across the tract boundary, where E2SFCA
+  sees it and PPR does not. This is a boundary artifact of a containment ratio.
+
+- **E2SFCA-only deserts — 102 tracts, mostly rural.** Here E2SFCA calls a desert
+  where PPR does not. These tracts reach a mean of only **725 slots within 15
+  minutes**, and E2SFCA further discounts that nearby capacity because it is
+  *diluted by competing demand* from surrounding populations. PPR's cruder ratio
+  never sees the competition, so it misses the shortage.
+
+One group is an artifact of drawing a line on a map; the other is a genuine
+supply-and-demand squeeze. The script reconciles its four cell counts back to the
+`04-1` confusion table so the two analyses cannot drift apart, and its metadata
+states plainly that these are **descriptive tract contrasts, not causal effects**.
+
+![Figure 4. Discordant tracts — deserts under PPR only (urban, capacity across the border) versus E2SFCA only (rural, demand-diluted).](assets/figures/fig4-discordance.png)
+
+## Threshold sensitivity: is it just the cutoff?
+
+A natural objection is that all this disagreement is really about the single 0.33
+slots-per-child cutoff. `scripts/04-2_threshold_sensitivity.R` tests that by
+reclassifying every measure across a **0.20-to-0.50 grid** in steps of 0.01. The
+rule is strict — `access < threshold`, so a tract sitting exactly *at* the
+threshold is **not** a desert — and the script proves the boundary behaves that
+way before it trusts a single count:
+
+```r
+boundary_scores <- c(
+  PRIMARY_THRESHOLD - .Machine$double.eps,  # -> TRUE  (desert)
+  PRIMARY_THRESHOLD,                        # -> FALSE (not a desert)
+  PRIMARY_THRESHOLD + .Machine$double.eps   # -> FALSE
+)
+boundary_observed <- is.finite(boundary_scores) &
+  boundary_scores < PRIMARY_THRESHOLD
+```
+
+Desert counts rise monotonically with the threshold, as they must. What changes
+is the *gap* between measures: the PPR-minus-E2SFCA desert-rate gap **contracts
+from 16.6 percentage points at 0.20 to 5.5 percentage points at 0.50**. The
+measures disagree most at the strict cutoffs a cautious analyst is most likely to
+choose. Moving the line does not make the disagreement go away.
+
+## Stability: which places, not how many
+
+This is the payoff, and the paper's central policy display.
+`scripts/04-3_stability_analysis.R` stops asking about a single cutoff and instead
+asks, for the primary E2SFCA measure, **how robust each tract's label is across
+the entire 0.20-to-0.50 band**. The classifier in `R/fct_stability.R` sorts every
+eligible tract into three groups:
+
+```r
+label[eligible & score < low]                 <- "always_desert"
+label[eligible & score >= low & score < high] <- "threshold_sensitive"
+label[eligible & score >= high]               <- "never_desert"
+```
+
+The partition of the 1,409 eligible tracts:
+
+- **Always-desert** (E2SFCA below 0.20): **519 tracts (36.8%)** — deserts at
+  every threshold in the band.
+- **Threshold-sensitive** (in [0.20, 0.50)): **370 tracts** — their label depends
+  on where you draw the line.
+- **Never-desert** (0.50 or above): **520 tracts**.
+
+And the gradient is dramatic: always-desert status covers **58.9% of eligible
+rural tracts but only 6.4% of urban ones**.
+
+The lesson is that the count of deserts is fragile — it swings by tens of
+thousands of children on the choice of measure and cutoff — but the **identity**
+of the hardest-hit places is not. A county planner can act on the always-desert
+set with confidence that no defensible cutoff would erase it.
+
+::: {.callout-note}
+**Why this partition is the headline.** The paper argues for reporting designation
+**stability**, not a single desert rate, precisely because *which* places are
+deserts is far more stable than *how many*. The stability map, not any one number,
+is the artifact meant to guide policy.
+:::
+
+![Figure 6. Designation stability — always-desert, threshold-sensitive, and never-desert tracts across the 0.20-0.50 band.](assets/figures/fig6-stability.png)
+
+Phase 4 establishes *that* desert labels depend on the measure and *which* places
+survive the choice. The [regression chapter](08-regression.qmd) turns to the
+second research question — what tract characteristics are associated with low
+access in the first place — using non-spatial and spatial models.

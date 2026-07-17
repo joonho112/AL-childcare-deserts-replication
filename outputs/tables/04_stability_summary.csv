@@ -1,0 +1,4 @@
+analysis_role,stability_class,n_tracts,total_tracts,tract_pct,children,total_children,child_pct,mean_access_e2sfca,median_access_e2sfca,threshold_interval,binary_rule
+primary_e2sfca,always_desert,519,1409,36.834634492547906,107807,294417,36.61711110431803,0.05877062186686282,0.03004418262150221,"[0.20, 0.50]",score < threshold
+primary_e2sfca,threshold_sensitive,370,1409,26.259758694109298,88643,294417,30.107976101923462,0.34509137100565207,0.3413815369277114,"[0.20, 0.50]",score < threshold
+primary_e2sfca,never_desert,520,1409,36.90560681334279,97967,294417,33.27491279375851,0.8553265068317772,0.7732090564257121,"[0.20, 0.50]",score < threshold

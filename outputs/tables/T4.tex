@@ -1,0 +1,26 @@
+\begin{table}[t]
+\caption*{
+{\fontsize{9}{11}\selectfont  Table 4. E2SFCA desert-classification stability\fontsize{7}{8}\selectfont } \\ 
+{\fontsize{7}{8}\selectfont  Classification across thresholds from 0.20 through 0.50\fontsize{7}{8}\selectfont }
+} 
+\fontsize{7.0pt}{8.0pt}\selectfont
+\begin{tabular*}{1\linewidth}{@{\extracolsep{\fill}}l|rrrrrr}
+\toprule
+ & \multicolumn{4}{c}{{Reporting population}} & \multicolumn{2}{c}{{Accessibility score}} \\ 
+\cmidrule(lr){2-5} \cmidrule(lr){6-7}
+ & Tracts & Tract share & Children & Child share & Mean E2SFCA & Median E2SFCA \\ 
+\midrule\addlinespace[2.5pt]
+Always desert & 519 & 36.8\% & 107,807 & 36.6\% & 0.059 & 0.030 \\ 
+Threshold-sensitive & 370 & 26.3\% & 88,643 & 30.1\% & 0.345 & 0.341 \\ 
+Never desert & 520 & 36.9\% & 97,967 & 33.3\% & 0.855 & 0.773 \\ 
+\bottomrule
+\end{tabular*}
+\begin{minipage}{\linewidth}
+\vspace{.05em}
+N = 1,409 positive-demand tracts and 294,417 children under age 5. Child shares weight tract classifications by the ACS 2019-2023 under-five estimate.\\
+Always desert: E2SFCA < 0.20; threshold-sensitive: 0.20 <= E2SFCA < 0.50; never desert: E2SFCA >= 0.50. Boundaries follow the strict score < threshold desert rule.\\
+The classification uses tract geography and routed provider catchments. ACS MOE/CV uncertainty is not embedded in the point classification and is reported separately as a demand-reliability sensitivity.\\
+Source: 04\_stability.rds.\\
+\end{minipage}
+\end{table}
+

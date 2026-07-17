@@ -1,0 +1,90 @@
+# About this guide {.unnumbered}
+
+This is the companion guide to the replication package for
+
+> **Mapping Child Care Deserts in Alabama: A Methodological Comparison.**
+> JoonHo Lee (2026). arXiv preprint [identifier forthcoming].
+
+The package has one job: to let you understand and reproduce every number, table,
+and figure in the paper without taking any of it on faith. This guide walks you
+through the analysis one phase at a time — what each step does, *why* it is done
+that way, and exactly which script and which line of the frozen registry produces
+each result.
+
+## What the paper does, in one paragraph
+
+Child care "deserts" are usually reported from a single accessibility measure and
+a single cutoff, then treated as settled fact. This study holds the data fixed —
+the same providers, the same children, the same road network, the same 0.33
+slots-per-child threshold — and varies only the **measure**, computing three
+standard accessibility measures (a provider-to-population ratio, a two-step
+floating catchment area, and its distance-decayed enhancement) across Alabama's
+census tracts. It then asks how much of the desert map is a property of Alabama
+and how much is a property of the measurement choice. The short answer: the count
+of deserts swings by tens of thousands of children on the choice of measure alone,
+while *which* places are deserts is far more stable — so the paper argues for
+reporting designation **stability**, not a single headline rate.
+
+## What this package reproduces
+
+Everything the paper reports, all traceable to shipped artifacts:
+
+- **`outputs/key_numbers.csv`** — a frozen registry of 109 headline values, the
+  single source of truth behind every number in the paper.
+- **`outputs/tables/T1`–`T6`** — the publication tables; **`outputs/figures/F1`–`F8`**
+  — the pipeline's analytic figures; and **`outputs/figures/paper/`** — the paper's
+  own display figures (`fig1`–`fig6` plus the supplement).
+- The 28-step analysis pipeline in `scripts/` and `R/`, richly annotated.
+
+## Two ways in
+
+| | **Track A — read & verify** | **Track B — full reproduction** |
+|---|---|---|
+| Starts from | this repository, nothing else | the restricted DHR + Melissa inputs and the public data |
+| You can | read the annotated code, follow this guide, verify every shipped result | regenerate every object, table, and figure from scratch |
+| Requires | R + a tiny reporting stack | R + the spatial stack + a DHR data agreement + Melissa (or a substitute geocoder) + public ACS/TIGER/OSM |
+| Data | none | restricted — see [Data and access](03-data-and-access.qmd) |
+
+**Track A is the default and needs no data.** Most readers start here.
+
+## Quick start (Track A)
+
+From the repository root:
+
+```r
+source("00_setup.R")               # checks R, loads a small reporting stack, sets paths
+```
+
+```{.bash}
+Rscript manifest/verify_outputs.R  # recompute + check every shipped result's SHA-256
+```
+
+You should see `83 OK, 0 FAIL`. That confirms the results in this repository are
+byte-for-byte the ones the paper reports. From here, read on.
+
+## A note on data
+
+::: {.callout-important}
+This study analyzes **confidential** Alabama DHR administrative records and
+**commercial, single-use** Melissa geocoding. Neither may be redistributed, so
+the package ships **code and results, not data**. You can read and verify
+everything without any data; a full re-run (Track B) requires obtaining the inputs
+yourself. [Data and access](03-data-and-access.qmd) explains exactly how, and why
+even the derived provider coordinates are withheld.
+:::
+
+## How this guide is organized
+
+- [Overview](01-overview.qmd) — the study, the three measures, and the research
+  questions.
+- [Getting started](02-getting-started.qmd) — environment, the two tracks, and the
+  repository layout.
+- [Data and access](03-data-and-access.qmd) — the restricted and public inputs,
+  and how to obtain them.
+- [Data preparation](04-data-preparation.qmd) through
+  [Figures and tables](09-figures-and-tables.qmd) — the pipeline, phase by phase.
+- [Reproducibility](10-reproducibility.qmd) — the registry, the seeds, the
+  integrity ledger, and the honest limits.
+
+Throughout, results are quoted from `outputs/key_numbers.csv` so the guide and the
+paper cannot drift apart.

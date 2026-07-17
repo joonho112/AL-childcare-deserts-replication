@@ -1,0 +1,144 @@
+# Distribution, gradient, and clustering {#sec-descriptive-and-clustering}
+
+Phase 2 gave you three continuous access scores and three desert maps. Phase 3
+(`scripts/03-1`, `scripts/03-3`, `scripts/03-4`) turns those numbers into a
+description of Alabama and answers the study's first research question: **how are
+child care deserts distributed across the state?** Everything here is
+descriptive — we are characterizing patterns, not estimating causes. Where a
+number invites a causal reading, the code and this guide push back.
+
+## How the scores are distributed
+
+`scripts/03-1_distributions_eda.R` starts with the shape of each measure. The
+headline is that **PPR is highly right-skewed**. A container measure produces
+this almost by construction: a tract that happens to hold one large center and
+few children posts an enormous ratio, while the many tracts with no contained
+provider sit at or near zero. The two floating-catchment scores are far
+smoother, because they spread each provider's capacity over everyone who can
+reach it instead of dumping it all on one polygon.
+
+![Distribution of the three accessibility scores across the nonzero-demand tracts.](assets/figures/03_eda_access_distributions.png)
+
+That skew is not a nuisance to be transformed away — it is part of the finding.
+It tells you PPR and E2SFCA disagree most in exactly the places where a single
+provider's location, rather than the surrounding supply, decides the score.
+
+## The urban–rural gradient
+
+The strongest pattern in the data is geographic. `scripts/03-3_urban_rural_gradient.R`
+splits tracts using the study's **primary** definition — a tract is *urban* when
+a 2020 Census urban-area polygon overlaps at least **50%** of its land area — and
+compares desert exposure across the 593 urban and 816 rural nonzero-demand
+tracts.
+
+The gap is large. Under the primary E2SFCA measure:
+
+| | Rural | Urban |
+|---|---|---|
+| Desert rate | 72.2% | 17.0% |
+| Mean E2SFCA access | 0.268 | 0.648 |
+
+A rural tract is roughly four times as likely to be a desert as an urban one.
+The script quantifies that with a **risk ratio** and its uncertainty. A risk
+ratio is just one rate divided by another: here $72.2 / 17.0 \approx 4.24$. The
+confidence interval uses the standard Katz log method, implemented in
+`risk_ratio_interval()`:
+
+```r
+standard_error <- sqrt(
+  1 / rural_events - 1 / rural_n +
+    1 / urban_events - 1 / urban_n
+)
+interval <- exp(log(estimate) + c(-1, 1) * z * standard_error)
+```
+
+That yields a descriptive risk ratio of **4.24 (Katz 95% CI ≈ 3.53–5.09)**.
+
+::: {.callout-important}
+## This is a contrast, not a cause
+
+The 4.24 risk ratio describes how desert designation *co-varies* with a tract's
+urban/rural status. It is not an estimate of what would happen if a place became
+more urban. Tracts are not randomly assigned to the countryside, and the
+interval treats tracts as the units — it is a summary of the observed gap, full
+stop. Causal-flavored questions wait for the regression phase, where they are
+handled with explicit spatial models and still reported cautiously.
+:::
+
+## County profiles and the maldistribution story
+
+`scripts/03-4_county_profiles.R` rolls the tracts up to counties, and here the
+data tells its most important story. **Four counties are 100% E2SFCA desert** —
+every one of their eligible tracts falls below 0.33: **Lowndes, Marshall,
+Pickens, and Wilcox**.
+
+The sharper lesson comes from **Greene County**, the study's maldistribution
+exemplar. Greene has 248 licensed day slots for 307 children under 5. In
+aggregate that is a supply gap of only about **19%** — on paper, nearly enough
+child care for the whole county. Yet **75% of its eligible tracts** (three of
+four) and **75% of its children** live in E2SFCA deserts. A county can be close
+to adequate *in total* and still be a desert *in place*, because the slots and
+the children are not in the same neighborhoods. This is the single clearest
+argument in the paper for measuring accessibility spatially rather than counting
+heads and slots county-wide.
+
+![Statewide E2SFCA access across Alabama census tracts.](assets/figures/fig1-access-map.png)
+
+## Do deserts cluster? Global Moran's I
+
+Looking at the map, deserts plainly come in patches — the Black Belt, rural
+corners — rather than scattering at random. `scripts/03-1_distributions_eda.R`
+tests that impression formally with **Global Moran's I**. A few plain-language
+definitions first:
+
+- **Moran's I** is one number that summarizes whether nearby tracts tend to have
+  *similar* access. It runs from about $-1$ to $+1$: positive means neighbors
+  resemble each other (clustering), near zero means no spatial pattern, and
+  negative means a checkerboard where high sits next to low.
+- **Queen contiguity** defines who counts as a neighbor: two tracts are
+  neighbors if their polygons touch at *any* point — a shared edge or even a
+  single corner, like a queen's moves in chess. "First-order" means immediate
+  neighbors only.
+- **Row-standardized weights** (`style = "W"`) rescale each tract's neighbor
+  weights to sum to 1, so a tract's "neighborhood average" is a plain mean of
+  its neighbors regardless of how many it has.
+- **Permutation inference** asks whether the observed I is more clustering than
+  chance would give. It randomly reshuffles the access values across tracts many
+  times, recomputes I for each fake map, and checks where the real value falls.
+
+In code, that is a short pipeline over the `spdep` package:
+
+```r
+queen_nb <- spdep::poly2nb(spatial_data, queen = TRUE, snap = 1)
+queen_lw <- spdep::nb2listw(queen_nb, style = "W", zero.policy = TRUE)
+
+knn_nb   <- spdep::knn2nb(
+  spdep::knearneigh(point_coordinates, k = 4), sym = TRUE
+)
+```
+
+For continuous E2SFCA access, Moran's I is **0.368** under first-order Queen
+contiguity, with a permutation p-value of **0.001** (999 draws — not one of the
+999 random reshuffles reached the observed value). Clustering this strong is not
+an artifact of the neighbor definition: a symmetric **k-nearest-neighbor** graph
+($k = 4$), which connects every tract — including the two that are "islands"
+under Queen contiguity — gives Moran's I of **0.345**, also with $p = 0.001$. The substantive
+conclusion — deserts are spatially concentrated, not sprinkled — holds under both
+connectivity rules.
+
+::: {.callout-note}
+## Why report two weight matrices?
+
+Any spatial statistic depends on how you define "neighbor," so a single Moran's I
+can hide sensitivity to that choice. Reporting Queen contiguity (the substantive
+primary) *and* a connected k-nearest-neighbor fallback shows the clustering is a
+property of the data, not of the graph. The two values, 0.368 and 0.345, are
+close — that agreement is the point.
+:::
+
+You now have the full descriptive picture: PPR's heavy skew, a four-fold
+rural–urban gap, counties that are adequate in aggregate yet desert in place,
+and access that clusters strongly in space. What none of this settles is the
+study's central methodological question — *when the three measures disagree
+about a tract, how often does it happen, and how stable is a desert
+designation?* That is [Agreement and designation](07-agreement-and-designation.qmd).

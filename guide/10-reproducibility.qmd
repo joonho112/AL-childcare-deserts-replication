@@ -1,0 +1,187 @@
+# Reproducibility
+
+Everything in this package is built so that you never have to take a number on
+faith. This chapter is the map of that machinery: the frozen registry every
+result is drawn from, the audit spine that rebuilds and re-checks it, the seeds
+and projections and engine version that pin the analysis in place, the one
+integrity check you can run yourself, and — just as important — an honest account
+of what reproduces exactly and what does not.
+
+## The single source of truth
+
+`outputs/key_numbers.csv` is the frozen registry of the study's **109 headline
+values**. Its schema is deliberately plain:
+
+```
+key, value, unit, source_script, computed_at, note
+```
+
+Every number in the paper's tables and figures is drawn from this file — nothing
+is hard-typed. When a figure prints a desert count in its subtitle or a table
+prints a kappa with a confidence interval, the value is looked up by `key` from
+this registry, not retyped from memory. This guide in turn *quotes* those
+registry values, and each one is traceable back to its `key` — so the paper, its
+exhibits, and this guide all resolve to the same frozen file, and each row
+records the exact script that produced it and when.
+
+## The Phase-7 reproducibility spine
+
+Four scripts stand behind the registry and the shipped results.
+
+**Rebuild — `scripts/07-2_rebuild_key_numbers.R`.** In normal mode this script
+does *not* read `key_numbers.csv` to produce values. It reconstructs every value
+from the canonical RDS and QA tables through explicit selectors, and only *then*
+reads the current registry to confirm the reconstruction matches it byte-for-byte.
+The registry is frozen by SHA-256 — not by filesystem permissions — so it can
+never be silently overwritten: all 109 rows must rebuild to the exact frozen
+hash, or the script stops.
+
+**Rerun — `scripts/07-2_repro_rerun.R`.** This harness reruns the three final
+consumer scripts (the figures, the tables, and the reconciliation) in separate
+clean `Rscript` sessions and confirms their primary artifacts come back
+**byte-identical** — `F8.png`, `T5.html`, and `reconciliation.csv` stand in for
+the full set, and each script internally re-checks every file it writes. The
+earlier 24 pipeline steps are verified through their frozen artifacts, QA tables,
+and hash lineage rather than re-executed, which avoids a live Census request and
+a full OSRM graph rebuild while still testing the frozen handoff.
+
+**Audit — `scripts/07-2_repro_audit.R`.** This is the acceptance matrix. It
+confirms all **1,577 step-level QA gates** pass; that the upstream hash lineage
+holds (26 of 26 canonical bundles point to the current bytes); that every display
+value is traceable (866 table cells plus 66 aggregates, 112 figure values plus 8
+figure-source hashes); that the CRS and seed policy is respected (9 checks); and
+that no privacy or security rule is violated (6 checks). The bottom line is a
+**blockers = 0** row; any single failed check stops the script.
+
+**Verify the auditor — `scripts/07-2_verify_audit_determinism.R`.** Finally, the
+audit generator is itself checked for byte-determinism: it is rerun in a clean
+process and its outputs must come back identical, so the audit cannot drift
+either.
+
+## Seeds
+
+The canonical deterministic seed is **20260715**, set explicitly in the Phase 0–2
+scripts. Procedures that draw randomness use their own separately documented
+seeds, each recorded in the script that uses it and re-verified by the audit:
+
+| Procedure | Script | Seed |
+|---|---|---|
+| Global Moran / EDA permutations | `03-1` | `31012026` |
+| Agreement joint-tract bootstrap | `04-1` | `41012026` |
+| Bivariate robust modeling | `05-1` | `51012026` |
+| Spatial-model residual permutations | `05-3` | `53012026` |
+| Spatial+ residual permutations | `05-4` | `54052026` |
+
+## Projections
+
+The analysis moves between three coordinate reference systems, each chosen for
+one job and checked by the audit:
+
+- **EPSG:26930** (NAD83 / Alabama West) — all distance and area computation on
+  the projected canonical `sf` objects.
+- **EPSG:5070** (CONUS Albers equal-area) — the urban-overlap calculation, where
+  equal area matters.
+- **EPSG:4326** (WGS84) — the only transform used for web-map serialization.
+
+## The engine pin
+
+Travel-time access depends on the `accessibility` package, and the pipeline pins
+it to **version 1.5.0** — `scripts/02-3_compute_e2sfca.R` refuses to run against
+any other version. The stepped-decay weights apply over right-closed travel-time
+bands (0–5, 5–10, 10–15 minutes). A subtlety hides at the boundaries: an *exact*
+5-, 10-, or 15-minute drive time could fall into either adjacent band depending
+on floating-point rounding. To make the assignment unambiguous, the breakpoints
+are shifted by **one ULP** (one unit in the last place) so that exact
+5/10/15-minute pairs land in the intended band — and the result is cross-checked
+against an independent hand-coded decay formula before it is accepted.
+
+## The integrity check you can run
+
+You do not need any data to confirm that the shipped results are exactly the ones
+the paper reports. From the repository root:
+
+```bash
+Rscript manifest/verify_outputs.R
+```
+
+It recomputes the SHA-256 of every committed result and compares it against the
+ledger in `manifest/pipeline_manifest.csv` (83 committed results), printing a
+one-line summary and exiting non-zero on any mismatch:
+
+```
+83 OK, 0 FAIL, 11 skipped (source inputs not shipped)
+```
+
+`83 OK, 0 FAIL` means the registry, the tables `T1`–`T6`, the figures `F1`–`F8`
+and the paper's `fig1`–`fig6`, and the aggregate result CSVs in your copy are
+byte-for-byte the ones behind the paper. (The 11 skipped rows are the restricted
+and public source inputs, which the package does not ship.) It uses base R only. Two companion files help you go further:
+`verification/reproduction-map.csv` maps each display target to the script and
+registry key behind it, and `verification/expected/` holds reader-facing anchor
+values (`headline-numbers.csv` and `desert-prevalence.csv`) you can eyeball
+against the paper — for example, 875 / 647 / 690 desert tracts under PPR / 2SFCA /
+E2SFCA across the common 1,409-tract denominator.
+
+## The honest caveats
+
+Reproducibility is not one guarantee but several, and they are not equally
+strong. It is worth being precise about which is which.
+
+- **Track A verifies the shipped results exactly, with no data.** `verify_outputs.R`
+  confirms the committed artifacts are unchanged. This is complete and
+  unconditional — it is the guarantee most readers actually want.
+
+- **A full Track-B rerun reproduces those results *given the same inputs and the
+  pinned environment.*** With the restricted DHR and Melissa inputs in place and
+  the environment in `sessioninfo.txt` (R 4.6.0 and the pinned package set), the
+  pipeline regenerates the frozen artifacts. Reproduction here is conditional on
+  matching those inputs, not automatic.
+
+- **Travel times additionally depend on the exact routing build.** The drive-time
+  matrix is a function of the specific **OSRM v26.7.3** backend and the specific
+  **Geofabrik Alabama extract** (the fixed `alabama-260701.osm.pbf`, OSM data
+  timestamped 2026-07-01) recorded in `provenance/routing_metadata.csv`. A
+  different OSRM build or a differently dated extract can shift some times, and
+  therefore some near-threshold classifications. The provenance file pins every
+  routing input by hash so you can reproduce the network exactly.
+
+- **The Spatial+ coefficient-level claims are not robust.** The primary Spatial+
+  specification carries a basis-inadequacy signal (outcome k-index **0.858**,
+  k-check p < .001), so the individual coordinate-residualized coefficients are
+  **not** reportable as stable estimates — only the *qualitative* pattern across
+  specifications is. The paper is careful to say so, and so is this guide; do not
+  read Table 5's Spatial+ column as a set of point estimates to be trusted
+  one-by-one.
+
+::: {.callout-important}
+Of the four guarantees above, only the first is unconditional. Track A
+verification is exact and needs nothing; a Track-B rerun is conditional on the
+same inputs, the same routing build, and the pinned environment; and the
+Spatial+ coefficients are reportable only as a qualitative pattern, never as
+individual estimates. Reproducing the *pattern* is the claim — not reproducing
+every last coefficient to the digit.
+:::
+
+`sessioninfo.txt` records the full environment — R 4.6.0, the spatial and
+reporting stack, the routing engine, Quarto, the seed contract, and the CRS
+policy — so you can reconstruct the exact conditions under which the results were
+frozen.
+
+## Where to go next
+
+That is the whole package: an analysis you can read, results you can verify in a
+single command, and a registry that ties every number in the paper to the line
+of code that produced it. If you want to go all the way to a Track-B rerun, the
+data guide at `data/DATA_ACCESS.md` — summarized in
+[Data and access](03-data-and-access.qmd) — walks through obtaining the restricted
+DHR records and Melissa geocoding and re-fetching the public inputs, and states
+the exact object-and-column contract your extracts must satisfy.
+
+Thank you for reading this closely, and for caring enough about where the numbers
+come from to check them. That is exactly the spirit in which the package was
+built.
+
+- **The paper:** *Mapping Child Care Deserts in Alabama: A Methodological
+  Comparison*, JoonHo Lee (2026).
+- **A full reproduction:** `data/DATA_ACCESS.md` and
+  [Data and access](03-data-and-access.qmd).

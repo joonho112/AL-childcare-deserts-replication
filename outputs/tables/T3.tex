@@ -1,0 +1,27 @@
+\begin{table}[t]
+\caption*{
+{\fontsize{8}{10}\selectfont  Table 3. Agreement among child care accessibility methods\fontsize{6}{8}\selectfont } \\ 
+{\fontsize{6}{8}\selectfont  Continuous-score association and binary desert agreement\fontsize{6}{8}\selectfont }
+} 
+\fontsize{6.0pt}{7.0pt}\selectfont
+\begin{tabular*}{1\linewidth}{@{\extracolsep{\fill}}l|lrrrrrrrr}
+\toprule
+ &  &  & \multicolumn{4}{c}{{Continuous scores}} & \multicolumn{3}{c}{{Binary desert status}} \\ 
+\cmidrule(lr){4-7} \cmidrule(lr){8-10}
+ & Agreement statistic & N & Pearson r & 95\% CI & Spearman rho & 95\% CI & Raw agreement & Kappa & 95\% CI \\ 
+\midrule\addlinespace[2.5pt]
+PPR vs 2SFCA & Pairwise Cohen kappa & 1,409 & 0.118 & [0.095, 0.256] & 0.491 & [0.448, 0.532] & 69.8\% & 0.407 & [0.362, 0.453] \\ 
+PPR vs E2SFCA & Pairwise Cohen kappa & 1,409 & 0.127 & [0.106, 0.287] & 0.547 & [0.506, 0.586] & 72.4\% & 0.451 & [0.403, 0.495] \\ 
+2SFCA vs E2SFCA & Pairwise Cohen kappa & 1,409 & 0.962 & [0.948, 0.972] & 0.966 & [0.960, 0.971] & 91.4\% & 0.828 & [0.798, 0.855] \\ 
+PPR, 2SFCA, and E2SFCA & Three-method Fleiss kappa & 1,409 & — & — & — & — & 77.9\% & 0.556 & [0.523, 0.589] \\ 
+\bottomrule
+\end{tabular*}
+\begin{minipage}{\linewidth}
+\vspace{.05em}
+N = 1,409 reporting-eligible tracts for every comparison. Binary desert status uses the same strict access < 0.33 rule and ACS under-five eligibility denominator across methods.\\
+Confidence intervals use a joint-tract nonparametric percentile bootstrap with 2,000 replicates, preserving the dependence among method scores within each tract.\\
+Pearson and Spearman statistics apply to continuous access scores; Cohen and Fleiss kappa adjust binary agreement for chance. Results are descriptive, not causal.\\
+Source: 04\_agreement.rds.\\
+\end{minipage}
+\end{table}
+

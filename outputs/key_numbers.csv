@@ -1,0 +1,110 @@
+key,value,unit,source_script,computed_at,note
+n_providers_analytic,2164,providers,scripts/01-1_prepare_supply.R,2026-07-16 03:11:00 UTC,Canonical licensed providers with curated coordinates; no PII fields retained.
+total_day_slots,117062,licensed day slots,scripts/01-1_prepare_supply.R,2026-07-16 03:11:00 UTC,"Sum of day_capacity in the 2,164-provider analytic universe."
+n_tracts,1436,2020 Census tracts,scripts/01-2_prepare_demand.R,2026-07-16 03:18:58 UTC,Explicit 2020 TIGER cartographic Alabama universe.
+total_under5,294417,children age 0-4,scripts/01-2_prepare_demand.R,2026-07-16 03:18:58 UTC,2023 ACS5 B01001_003 + B01001_027 estimates.
+n_tracts_zero_demand,27,tracts,scripts/01-2_prepare_demand.R,2026-07-16 03:18:58 UTC,Fresh count; corrects the plan/TWP value of 23.
+pct_tracts_high_cv,42.938254081,"percent of 1,409 nonzero-demand tracts",scripts/01-2_prepare_demand.R,2026-07-16 03:18:58 UTC,605 tracts with CV=(MOE/1.645)/estimate > 0.40; canonical defined-CV denominator.
+pct_tracts_high_cv_all,42.13091922,"percent of all 1,436 tracts",scripts/01-2_prepare_demand.R,2026-07-16 03:18:58 UTC,605 high-CV tracts; zero-demand tracts have undefined CV and remain in the denominator only for this auxiliary rate.
+slots_per_child_state,0.397606116495,licensed day slots per child,scripts/01-5_build_master_frames.R,2026-07-16 04:02:56 UTC,"Ratio of statewide totals: 117,062 licensed day slots / 294,417 children under 5; not an average of tract ratios."
+n_od_pairs,1430357,routed tract-provider pairs,scripts/01-5_build_master_frames.R,2026-07-16 04:02:56 UTC,Canonical continuous-time OD superset at geodesic distance <=165 km.
+n_tracts_no_provider_15min,198,tracts,scripts/01-5_build_master_frames.R,2026-07-16 04:02:56 UTC,All canonical tracts with no routed licensed provider at or below 15 minutes.
+n_tracts_no_provider_30min,22,tracts,scripts/01-5_build_master_frames.R,2026-07-16 04:02:56 UTC,All canonical tracts with no routed licensed provider at or below 30 minutes.
+n_tracts_no_provider_60min,0,tracts,scripts/01-5_build_master_frames.R,2026-07-16 04:02:56 UTC,All canonical tracts have at least one routed licensed provider within 60 minutes.
+n_tracts_no_provider_90min,0,tracts,scripts/01-5_build_master_frames.R,2026-07-16 04:02:56 UTC,All canonical tracts have at least one routed licensed provider within 90 minutes.
+n_tracts_nonzero_demand,1409,tracts,scripts/01-5_build_master_frames.R,2026-07-16 04:02:56 UTC,Primary denominator for demand-normalized access and desert rates.
+n_tracts_demand_cv_le_040,804,tracts,scripts/01-5_build_master_frames.R,2026-07-16 04:02:56 UTC,"Explicit demand-reliability sensitivity universe: 1,409 nonzero-demand tracts minus 605 high-CV tracts."
+n_tracts_no_positive_capacity_provider_15min,208,tracts,scripts/01-5_build_master_frames.R,2026-07-16 04:02:56 UTC,No routed provider with positive licensed day capacity at or below 15 minutes.
+n_tracts_no_positive_capacity_provider_30min,25,tracts,scripts/01-5_build_master_frames.R,2026-07-16 04:02:56 UTC,No routed provider with positive licensed day capacity at or below 30 minutes.
+desert_tracts_ppr,875,tracts,scripts/02-4_classify_deserts.R,2026-07-16 04:35:31 UTC,"Fresh PPR desert count among 1,409 nonzero-demand tracts; exact rule access_ppr < 0.33."
+desert_rate_ppr,62.1007806955,"percent of 1,409 nonzero-demand tracts",scripts/02-4_classify_deserts.R,2026-07-16 04:35:31 UTC,Fresh common-denominator tract rate; zero-demand tracts remain in the spatial object but are excluded from classification.
+desert_tracts_2sfca,647,tracts,scripts/02-4_classify_deserts.R,2026-07-16 04:35:31 UTC,"Fresh routed continuous-time 15-minute 2SFCA desert count among 1,409 nonzero-demand tracts."
+desert_rate_2sfca,45.9190915543,"percent of 1,409 nonzero-demand tracts",scripts/02-4_classify_deserts.R,2026-07-16 04:35:31 UTC,Fresh common-denominator tract rate using access_2sfca < 0.33.
+desert_tracts_e2sfca,690,tracts,scripts/02-4_classify_deserts.R,2026-07-16 04:35:31 UTC,"Fresh routed continuous-time stepped-decay E2SFCA desert count among 1,409 nonzero-demand tracts."
+desert_rate_e2sfca,48.9709013485,"percent of 1,409 nonzero-demand tracts",scripts/02-4_classify_deserts.R,2026-07-16 04:35:31 UTC,Fresh common-denominator tract rate using access_e2sfca < 0.33.
+desert_children_pct_e2sfca,51.2263218496,"percent of 294,417 children under 5",scripts/02-4_classify_deserts.R,2026-07-16 04:35:31 UTC,"150,819 children live in nonzero-demand tracts classified as E2SFCA desert."
+desert_rate_stepped_05min,66.9978708304,"percent of 1,409 nonzero-demand tracts",scripts/02-5_catchment_sensitivity.R,2026-07-16 04:45:48 UTC,Uniform 5-minute right-closed stepped-decay sensitivity; 944 desert tracts.
+desert_rate_stepped_10min,54.2228530873,"percent of 1,409 nonzero-demand tracts",scripts/02-5_catchment_sensitivity.R,2026-07-16 04:45:48 UTC,Uniform 10-minute right-closed stepped-decay sensitivity; 764 desert tracts.
+desert_rate_stepped_15min,48.9709013485,"percent of 1,409 nonzero-demand tracts",scripts/02-5_catchment_sensitivity.R,2026-07-16 04:45:48 UTC,Uniform 15-minute stepped baseline; exactly reproduces the primary E2SFCA classification.
+desert_rate_stepped_20min,47.2675656494,"percent of 1,409 nonzero-demand tracts",scripts/02-5_catchment_sensitivity.R,2026-07-16 04:45:48 UTC,Uniform 20-minute right-closed stepped-decay sensitivity; 666 desert tracts.
+desert_rate_stepped_30min,42.3704755145,"percent of 1,409 nonzero-demand tracts",scripts/02-5_catchment_sensitivity.R,2026-07-16 04:45:48 UTC,Uniform 30-minute right-closed stepped-decay sensitivity; 597 desert tracts.
+desert_rate_stepped_45min,40.0283889283,"percent of 1,409 nonzero-demand tracts",scripts/02-5_catchment_sensitivity.R,2026-07-16 04:45:48 UTC,Uniform 45-minute right-closed stepped-decay sensitivity; 564 desert tracts.
+desert_rate_stepped_60min,37.8282469837,"percent of 1,409 nonzero-demand tracts",scripts/02-5_catchment_sensitivity.R,2026-07-16 04:45:48 UTC,Uniform 60-minute right-closed stepped-decay sensitivity; 533 desert tracts.
+desert_rate_exponential_15min,48.0482611781,"percent of 1,409 nonzero-demand tracts",scripts/02-5_catchment_sensitivity.R,2026-07-16 04:45:48 UTC,Uniform 15-minute exponential decay with weight 0.22 at the truncated cutoff; 677 desert tracts.
+desert_rate_variable_stepped_u15_r45,52.1646557842,"percent of 1,409 nonzero-demand tracts",scripts/02-5_catchment_sensitivity.R,2026-07-16 04:45:48 UTC,Origin-based variable sensitivity with urban 15 minutes and rural 45 minutes; 735 desert tracts.
+n_reclassified_variable_stepped_u15_r45,661,tracts,scripts/02-5_catchment_sensitivity.R,2026-07-16 04:45:48 UTC,"Versus uniform stepped 15: 306 desert-to-non-desert and 355 non-desert-to-desert; competition spillovers are explicit."
+mean_e2sfca_rural,0.268211836548,slots per child,scripts/03-3_urban_rural_gradient.R,2026-07-16 04:51:10 UTC,Unweighted tract mean among 816 nonzero-demand Rural tracts under the primary urban-overlap>=50% definition.
+mean_e2sfca_urban,0.647714477151,slots per child,scripts/03-3_urban_rural_gradient.R,2026-07-16 04:51:10 UTC,Unweighted tract mean among 593 nonzero-demand Urban tracts under the primary urban-overlap>=50% definition.
+desert_rate_e2sfca_rural,72.181372549,"percent of 816 nonzero-demand Rural tracts",scripts/03-3_urban_rural_gradient.R,2026-07-16 04:51:10 UTC,589 Rural tracts are E2SFCA deserts under the primary overlap-50 definition.
+desert_rate_e2sfca_urban,17.0320404722,"percent of 593 nonzero-demand Urban tracts",scripts/03-3_urban_rural_gradient.R,2026-07-16 04:51:10 UTC,101 Urban tracts are E2SFCA deserts under the primary overlap-50 definition.
+desert_rr_e2sfca_rural_vs_urban,4.2379756358,risk ratio,scripts/03-3_urban_rural_gradient.R,2026-07-16 04:51:10 UTC,"Descriptive tract-level RR; Katz 95% CI 3.530394-5.087374, not a causal estimate."
+desert_children_pct_e2sfca_rural,74.6034872823,"percent of 167,523 Rural children under 5",scripts/03-3_urban_rural_gradient.R,2026-07-16 04:51:10 UTC,Child exposure-weighted descriptive rate under primary overlap-50 definition.
+desert_children_pct_e2sfca_urban,20.3642410201,"percent of 126,894 Urban children under 5",scripts/03-3_urban_rural_gradient.R,2026-07-16 04:51:10 UTC,Child exposure-weighted descriptive rate under primary overlap-50 definition.
+ppr_desert_rescue_rr_urban_vs_rural,4.88065336945,risk ratio,scripts/03-3_urban_rural_gradient.R,2026-07-16 04:51:10 UTC,"Among PPR deserts, E2SFCA non-desert transition is 194/262 Urban versus 93/613 Rural; descriptive cross-tract catchment proxy."
+moran_i_e2sfca_queen,0.368383620108,Moran's I,scripts/03-1_distributions_eda.R,2026-07-16 04:52:06 UTC,"All 1,436 tracts; first-order Queen contiguity with 1m snap, W style, zero.policy=TRUE, adjust.n=TRUE; 2 islands and effective analytic N=1,434; permutation p=0.001 with 999 draws."
+moran_i_e2sfca_knn4,0.345462156895,Moran's I,scripts/03-1_distributions_eda.R,2026-07-16 04:52:06 UTC,"Connectivity sensitivity using symmetric k-nearest-neighbor k=4 on projected point-on-surface coordinates; 0 islands, permutation p=0.001."
+n_counties_100pct_e2sfca_desert,4,counties,scripts/03-4_county_profiles.R,2026-07-16 05:00:34 UTC,"Fresh eligible-tract result: Lowndes, Marshall, Pickens, and Wilcox; legacy list differs."
+greene_supply_gap_pct,19.2182410423,percent to one licensed day slot per child,scripts/03-4_county_profiles.R,2026-07-16 05:00:34 UTC,Greene has 248 slots and 307 children under 5; aggregate gap is much smaller than its spatial desert rate.
+greene_desert_rate_e2sfca,75,"percent of 4 eligible tracts",scripts/03-4_county_profiles.R,2026-07-16 05:00:34 UTC,Three of four Greene County nonzero-demand tracts are fresh E2SFCA deserts.
+greene_desert_children_pct_e2sfca,75.2442996743,"percent of 307 children under 5",scripts/03-4_county_profiles.R,2026-07-16 05:00:34 UTC,231 Greene children live in E2SFCA-desert tracts.
+n_provider_registry_spatial_county_mismatch,16,providers,scripts/03-4_county_profiles.R,2026-07-16 05:00:34 UTC,"1,152 slots; registry county is canonical for county supply profiles while routed access remains coordinate-based."
+pearson_ppr_e2sfca,0.12702090908,Pearson correlation,scripts/04-1_correlation_agreement.R,2026-07-16 05:10:36 UTC,"Continuous scores among 1,409 nonzero-demand tracts; 2,000 joint-tract bootstrap 95% CI 0.105710-0.287422."
+pearson_2sfca_e2sfca,0.962138119001,Pearson correlation,scripts/04-1_correlation_agreement.R,2026-07-16 05:10:36 UTC,"Continuous scores among 1,409 nonzero-demand tracts; 2,000 joint-tract bootstrap 95% CI 0.948370-0.972210."
+kappa_ppr_e2sfca,0.450572131698,Cohen's kappa,scripts/04-1_correlation_agreement.R,2026-07-16 05:10:36 UTC,"Binary desert agreement among 1,409 nonzero-demand tracts; raw agreement 0.723918."
+kappa_2sfca_e2sfca,0.827957976655,Cohen's kappa,scripts/04-1_correlation_agreement.R,2026-07-16 05:10:36 UTC,"Binary desert agreement among 1,409 nonzero-demand tracts; raw agreement 0.914123."
+fleiss_kappa_three_methods,0.556168698594,Fleiss 1971 kappa,scripts/04-1_correlation_agreement.R,2026-07-16 05:10:36 UTC,"1,409 tract subjects by 3 method raters; 2,000 joint-tract bootstrap 95% CI 0.523161-0.589290."
+desert_rate_gap_ppr_minus_e2sfca_t020,16.607523066,percentage points,scripts/04-2_threshold_sensitivity.R,2026-07-16 05:10:36 UTC,Fresh PPR minus E2SFCA tract desert-rate gap at exact threshold 0.20.
+desert_rate_gap_ppr_minus_e2sfca_t050,5.46486870121,percentage points,scripts/04-2_threshold_sensitivity.R,2026-07-16 05:10:36 UTC,Fresh PPR minus E2SFCA tract desert-rate gap at exact threshold 0.50; confirms contraction as the threshold rises.
+stability_always_desert_tracts,519,tracts,scripts/04-3_stability_analysis.R,2026-07-16 05:17:10 UTC,"Fresh E2SFCA score <0.20 among 1,409 eligible tracts; canonical strict-threshold result."
+stability_always_desert_pct,36.8346344925,"percent of 1,409 nonzero-demand tracts",scripts/04-3_stability_analysis.R,2026-07-16 05:17:10 UTC,"Always desert for every threshold in [0.20,0.50] under score<threshold."
+stability_always_desert_children,107807,children under 5,scripts/04-3_stability_analysis.R,2026-07-16 05:17:10 UTC,"36.6171111% of statewide under-5; legacy 120,775 is diagnostic-only."
+stability_threshold_sensitive_tracts,370,tracts,scripts/04-3_stability_analysis.R,2026-07-16 05:17:10 UTC,"Fresh E2SFCA score in [0.20,0.50); classification changes within the threshold range."
+stability_never_desert_tracts,520,tracts,scripts/04-3_stability_analysis.R,2026-07-16 05:17:10 UTC,Fresh E2SFCA score >=0.50; never desert over the threshold grid.
+stability_always_desert_pct_rural,58.9460784314,"percent of 816 eligible Rural tracts",scripts/04-3_stability_analysis.R,2026-07-16 05:17:10 UTC,481 Rural tracts are always desert.
+stability_always_desert_pct_urban,6.40809443508,"percent of 593 eligible Urban tracts",scripts/04-3_stability_analysis.R,2026-07-16 05:17:10 UTC,38 Urban tracts are always desert.
+ppr_desert_only_tracts,287,tracts,scripts/04-4_discordance_analysis.R,2026-07-16 05:24:26 UTC,"PPR desert and E2SFCA non-desert among 1,409 eligible tracts; 63,198 children."
+e2sfca_desert_only_tracts,102,tracts,scripts/04-4_discordance_analysis.R,2026-07-16 05:24:26 UTC,"E2SFCA desert and PPR non-desert among 1,409 eligible tracts; 19,628 children."
+ppr_desert_only_urban_pct,67.5958188153,percent,scripts/04-4_discordance_analysis.R,2026-07-16 05:24:26 UTC,"194 of 287 PPR-only tracts are Urban under the overlap-50 definition."
+e2sfca_desert_only_urban_pct,32.3529411765,percent,scripts/04-4_discordance_analysis.R,2026-07-16 05:24:26 UTC,"33 of 102 E2SFCA-only tracts are Urban under the overlap-50 definition."
+ppr_desert_only_mean_reachable_slots_15min,3214.36933798,licensed day slots,scripts/04-4_discordance_analysis.R,2026-07-16 05:24:26 UTC,Mean routed capacity within 15 minutes despite low contained PPR supply.
+e2sfca_desert_only_mean_reachable_slots_15min,725.460784314,licensed day slots,scripts/04-4_discordance_analysis.R,2026-07-16 05:24:26 UTC,Mean routed capacity within 15 minutes where competition dilutes E2SFCA access.
+bivariate_spearman_log_tract_area_e2sfca,-0.66825289,Spearman rho,scripts/05-1_bivariate_associations.R,2026-07-16 05:32:26 UTC,Strongest primary monotone bivariate association; tract total polygon area is logged.
+bivariate_spearman_log_density_e2sfca,0.64387696,Spearman rho,scripts/05-1_bivariate_associations.R,2026-07-16 05:32:26 UTC,Log1p population density versus continuous E2SFCA.
+bivariate_spearman_urban_overlap_e2sfca,0.62908230,Spearman rho,scripts/05-1_bivariate_associations.R,2026-07-16 05:32:26 UTC,Urban land-overlap share versus continuous E2SFCA.
+bivariate_hedges_g_log_area_desert,1.415182,Hedges g,scripts/05-1_bivariate_associations.R,2026-07-16 05:32:26 UTC,Desert minus non-desert standardized difference in logged tract total polygon area.
+bivariate_spearman_minority_e2sfca,0.47414819,Spearman rho,scripts/05-1_bivariate_associations.R,2026-07-16 05:32:26 UTC,"Unadjusted descriptive association; not causal."
+bivariate_or_minority_e2sfca_desert,0.3787561,odds ratio per SD,scripts/05-1_bivariate_associations.R,2026-07-16 05:32:26 UTC,"Univariate HC3 logistic OR per complete-case SD; 95% CI 0.332978-0.430827."
+bivariate_spearman_poverty_e2sfca,0.2491436,Spearman rho,scripts/05-1_bivariate_associations.R,2026-07-16 05:32:26 UTC,"Unadjusted descriptive association; low-CV sensitivity rho 0.296779."
+bivariate_or_commute60_e2sfca_desert,1.8042671,odds ratio per SD,scripts/05-1_bivariate_associations.R,2026-07-16 05:32:26 UTC,"Univariate HC3 logistic OR; 69.24% of finite-CV observations are high-CV and low-CV OR is 1.27119."
+nonspatial_model_complete_tracts,1397,tracts,scripts/05-2_nonspatial_regression.R,2026-07-16 05:50:56 UTC,"Shared complete-case universe for all nested geo-only and SES-full models; 686 desert and 711 non-desert."
+nonspatial_ols_geo_r2,0.3820171943,R squared,scripts/05-2_nonspatial_regression.R,2026-07-16 05:50:56 UTC,Geography-only OLS with log1p E2SFCA outcome on shared complete cases.
+nonspatial_ols_full_r2,0.4493167353,R squared,scripts/05-2_nonspatial_regression.R,2026-07-16 05:50:56 UTC,Prespecified geography plus 12 SES estimate variables; descriptive not causal.
+nonspatial_ols_ses_delta_r2,0.0672995410,R squared,scripts/05-2_nonspatial_regression.R,2026-07-16 05:50:56 UTC,"Full minus geo-only on identical N=1,397; HC3 SES block F(12,1381)=13.8731."
+nonspatial_ols_ses_delta_aic,-137.0752565,AIC points,scripts/05-2_nonspatial_regression.R,2026-07-16 05:50:56 UTC,Full minus geo-only log1p OLS AIC.
+nonspatial_logit_geo_auc,0.8351231994,AUC,scripts/05-2_nonspatial_regression.R,2026-07-16 05:50:56 UTC,"In-sample discrimination; 95% CI 0.813843-0.856403 and not external validation."
+nonspatial_logit_full_auc,0.8634063631,AUC,scripts/05-2_nonspatial_regression.R,2026-07-16 05:50:56 UTC,"In-sample discrimination; 95% CI 0.844301-0.882511 and not external validation."
+nonspatial_logit_ses_delta_aic,-94.3449071,AIC points,scripts/05-2_nonspatial_regression.R,2026-07-16 05:50:56 UTC,Full minus geo-only logistic AIC.
+nonspatial_full_ols_minority_beta,0.041213696,standardized coefficient,scripts/05-2_nonspatial_regression.R,2026-07-16 05:50:56 UTC,"HC3 p=1.53e-06; conditional descriptive association with log1p E2SFCA."
+nonspatial_full_logit_minority_or,0.7005731,odds ratio per SD,scripts/05-2_nonspatial_regression.R,2026-07-16 05:50:56 UTC,"HC3 95% CI 0.566208-0.866825; BH-adjusted p=0.00873."
+nonspatial_full_logit_hispanic_or,1.2647613,odds ratio per SD,scripts/05-2_nonspatial_regression.R,2026-07-16 05:50:56 UTC,"HC3 95% CI 1.094984-1.460863; BH-adjusted p=0.00873; high ACS CV warrants caution."
+nonspatial_full_logit_income_or,1.4328150,odds ratio per SD,scripts/05-2_nonspatial_regression.R,2026-07-16 05:50:56 UTC,"HC3 95% CI 1.143928-1.794658; BH-adjusted p=0.00873."
+spatial_model_complete_tracts,1397,tracts,scripts/05-3_spatial_regression.R,2026-07-16 12:26:11 UTC,"Exact Step 5.2 shared sample; one Queen island retained and Moran effective N=1,396."
+spatial_ols_residual_moran_i,0.20282925,Moran's I,scripts/05-3_spatial_regression.R,2026-07-16 12:26:11 UTC,"Full log1p OLS residual; 9,999-permutation one-sided p=0.0001."
+spatial_adjusted_rao_error,21.574420,Rao score statistic,scripts/05-3_spatial_regression.R,2026-07-16 12:26:11 UTC,Adjusted spatial-error diagnostic p=3.40361e-06.
+spatial_adjusted_rao_lag,1.917913,Rao score statistic,scripts/05-3_spatial_regression.R,2026-07-16 12:26:11 UTC,Adjusted spatial-lag diagnostic p=0.166087.
+spatial_ols_aic,-609.4123,AIC,scripts/05-3_spatial_regression.R,2026-07-16 12:26:11 UTC,Reference full OLS on identical formula and sample.
+spatial_sar_aic,-728.3643,AIC,scripts/05-3_spatial_regression.R,2026-07-16 12:26:11 UTC,Full spatial-lag model on identical formula and sample.
+spatial_sem_aic,-750.4412,AIC,scripts/05-3_spatial_regression.R,2026-07-16 12:26:11 UTC,Full spatial-error model; lowest primary AIC.
+spatial_sar_rho,0.3795797,spatial lag parameter,scripts/05-3_spatial_regression.R,2026-07-16 12:26:11 UTC,"Maximum-likelihood model-based estimate; descriptive and conditional on Queen W."
+spatial_sem_lambda,0.4638149,spatial error parameter,scripts/05-3_spatial_regression.R,2026-07-16 12:26:11 UTC,"Maximum-likelihood model-based estimate; descriptive and conditional on Queen W."
+spatial_sar_residual_moran_i,0.02155352,Moran's I,scripts/05-3_spatial_regression.R,2026-07-16 12:26:11 UTC,SAR innovation residual permutation p=0.0833.
+spatial_sem_residual_moran_i,-0.01022823,Moran's I,scripts/05-3_spatial_regression.R,2026-07-16 12:26:11 UTC,SEM filtered innovation residual permutation p=0.7169.
+spec_sensitivity_spatial_plus_poverty_beta,-0.013109146,log1p access per residualized z-unit,scripts/05-4_spec_sensitivity.R,2026-07-16 12:58:07 UTC,"Primary Spatial+ k=100; 95% conditional model-based CI [-0.030699, 0.004481]; stage-1 uncertainty not propagated."
+spec_sensitivity_spatial_plus_minority_beta,0.034971712,log1p access per residualized z-unit,scripts/05-4_spec_sensitivity.R,2026-07-16 12:58:07 UTC,"Primary Spatial+ k=100; 95% conditional model-based CI [0.013959, 0.055985]."
+spec_sensitivity_spatial_plus_log_density_beta,0.099810356,log1p access per residualized z-unit,scripts/05-4_spec_sensitivity.R,2026-07-16 12:58:07 UTC,"Primary Spatial+ k=100; 95% conditional model-based CI [0.050654, 0.148967]."
+spec_sensitivity_spatial_plus_urban_overlap_beta,0.001747916,log1p access per residualized z-unit,scripts/05-4_spec_sensitivity.R,2026-07-16 12:58:07 UTC,"Primary Spatial+ k=100; sign changes across OLS/SEM/Spatial+ and is specification-dependent."
+spec_sensitivity_primary_residual_moran_i,0.07617375,Moran's I,scripts/05-4_spec_sensitivity.R,2026-07-16 12:58:07 UTC,"Primary Spatial+ k=100 residual; greater-tail permutation p=0.0001."
+spec_sensitivity_primary_outcome_k_index,0.8576440,k-index,scripts/05-4_spec_sensitivity.R,2026-07-16 12:58:07 UTC,"Primary Spatial+ k=100 outcome smooth; k-check p=0.0000 indicates basis inadequacy."
+spec_sensitivity_expanded_residual_moran_i,-0.03653630,Moran's I,scripts/05-4_spec_sensitivity.R,2026-07-16 12:58:07 UTC,"Post-QA diagnostic Spatial+ k=250 residual; greater-tail permutation p=0.9907; not promoted to primary."
+spec_sensitivity_expanded_outcome_k_index,0.9923753,k-index,scripts/05-4_spec_sensitivity.R,2026-07-16 12:58:07 UTC,"Post-QA diagnostic k=250 outcome smooth; k-check p=0.4025."
+spec_sensitivity_expanded_stage1_flag_count,11,predictor smooths,scripts/05-4_spec_sensitivity.R,2026-07-16 12:58:07 UTC,"At k=250, 11 of 15 stage-1 residualization smooths retain caution or inadequacy signals; handed to P08."

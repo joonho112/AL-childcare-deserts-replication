@@ -1,0 +1,6 @@
+stage,criterion,n_input,n_excluded,n_remaining,day_slots_input,day_slots_excluded,day_slots_remaining,n_registry_coordinate_missing_recovered,note
+Canonical licensed-provider registry,No exclusion,2167,0,2167,117217,0,117217,0,Canonical attributes come from programs_all.rds.
+Attach curated coordinates by facility_id,Retain every registry record matched to the curated sf coordinate layer,2167,0,2167,117217,0,117217,119,Curated geometry preserves registry rows whose embedded latitude/longitude are missing.
+Exclude records without curated coordinates,Curated coordinate unavailable,2167,3,2164,117217,155,117062,0,All three excluded records lack both registry coordinates and curated geometry.
+Review zero-day and No Operation records,Retain licensed records with zero day capacity as zero supply,2164,0,2164,117062,0,117062,0,237 zero-day records (including 235 labeled No Operation) remain licensed records and contribute zero slots.
+Final analytic provider universe,"Coordinate-complete, privacy-minimized provider sf",2164,0,2164,117062,0,117062,119,"Facility names, addresses, phones, people, and license identifiers are omitted."

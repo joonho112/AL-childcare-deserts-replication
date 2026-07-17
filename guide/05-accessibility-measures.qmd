@@ -1,0 +1,227 @@
+# The three accessibility measures {#sec-accessibility-measures}
+
+This is the methodological heart of the study. By the end of
+[Data preparation](04-data-preparation.qmd) you had four frozen inputs: 2,164
+providers with day capacity, 1,436 tracts with children under 5, a routed
+origin–destination travel matrix, and the master frames that bind them. Phase 2
+(`scripts/02-1` through `scripts/02-5`) now does the one thing the paper is
+about — it holds all of that fixed and varies **only the measure**. Three
+standard accessibility measures, the same 0.33 threshold, the same reporting
+universe. Everything that differs downstream differs because of the lens, not
+the world.
+
+A word on that universe before we start. Twenty-seven tracts have zero children
+under 5. Access "per child" is undefined there, so all three measures return
+`NA` for those tracts and the paper reports on the **1,409 nonzero-demand
+tracts** they share. Keeping the denominator identical across measures is what
+makes the comparison honest.
+
+## PPR — the container measure
+
+The provider-to-population ratio is the measure behind most published desert
+counts, including the Center for American Progress series [@malik2018americas].
+For tract $i$ it is simply the licensed day slots located *inside* the tract
+divided by the children under 5 who live there:
+
+$$\text{PPR}_i = \frac{\sum_{j \,\in\, i} S_j}{D_i}.$$
+
+The whole measure lives in `compute_ppr()` (`R/fct_access_ppr.R`), and the ratio
+itself is one line:
+
+```r
+PPR = dplyr::if_else(
+  .data[[demand_col]] > 0,
+  .data$total_capacity / .data[[demand_col]],
+  NA_real_                       # 27 zero-demand tracts -> NA
+)
+```
+
+Assigning each provider to its tract is a point-in-polygon operation done by
+`assign_providers_to_tracts()`. It uses `sf::st_intersects()` — a boundary-
+inclusive rule — and breaks the rare boundary tie by taking the
+lexicographically first `GEOID`, so the assignment is reproducible rather than
+arbitrary.
+
+The reason to lead with PPR is also the reason to distrust it. It is a
+**container** measure: it assumes a child can only use slots inside her own
+tract and that no capacity ever crosses a boundary. Nobody commutes that way.
+PPR is the strawman the two floating-catchment measures are built to correct.
+
+## 2SFCA — letting capacity cross boundaries
+
+The two-step floating catchment area method [@luo2003measures] fixes the
+container assumption by letting supply and demand reach across tract lines
+within a travel-time budget — here a hard 15-minute drive.
+
+**Step 1.** For each provider $j$, form a supply-to-demand ratio over everyone
+who can reach it:
+
+$$R_j = \frac{S_j}{\sum_{k:\, d_{kj} \le d_0} D_k}.$$
+
+**Step 2.** For each tract $i$, sum the ratios of every provider it can reach:
+
+$$A_i = \sum_{j:\, d_{ij} \le d_0} R_j.$$
+
+The key move is in Step 1's denominator: a provider's capacity is **diluted by
+all the demand competing for it**, so a large center surrounded by many children
+contributes less per child than the same center in an empty area. `compute_2sfca()`
+(`R/fct_access_2sfca.R`) delegates the arithmetic to the `accessibility` package
+with a binary decay — inside the catchment counts fully, outside not at all:
+
+```r
+accessibility::floating_catchment_area(
+  travel_matrix, land_use_data,
+  opportunity = "slots", demand = "under5", travel_cost = "minutes",
+  method = "2sfca",
+  decay_function = accessibility::decay_binary(cutoff = 15)
+)
+```
+
+Binary decay is 2SFCA's known weakness: a provider 1 minute away and one 14
+minutes away count exactly the same. That is precisely what the next measure
+repairs.
+
+## E2SFCA — stepped distance decay (the primary measure)
+
+The enhanced method [@luo2009enhanced] keeps the two steps but replaces the flat
+15-minute cutoff with **stepped weights** that fall with distance. The study
+uses the Luo–Qi weights over three right-closed bands:
+
+| Band (minutes) | Weight $W_r$ |
+|---|---|
+| $(0, 5]$ | 1.00 |
+| $(5, 10]$ | 0.68 |
+| $(10, 15]$ | 0.22 |
+| $> 15$ | 0 |
+
+Both steps now carry the weight — the Step 1 denominator becomes
+$\sum_k D_k W_{r(kj)}$ and Step 2 becomes $A_i = \sum_j R_j W_{r(ij)}$ — so
+nearby capacity is worth more than distant capacity on both the supply and the
+demand side. E2SFCA is the paper's **primary** measure, and the engine is the
+`accessibility` package pinned to version **1.5.0**.
+
+### The subtle part: a one-ULP boundary shift
+
+Here is a detail worth slowing down for, because it is the kind of thing that
+silently moves results. In `accessibility` 1.5.0 the stepped decay is
+**left-open**: a weight changes when `travel_cost >= step`. But the Luo–Qi bands
+are **right-closed** — a pair sitting at *exactly* 5, 10, or 15 minutes belongs
+to the nearer band. Left as-is, the package would demote every exact-boundary
+pair by one step.
+
+The fix in `luo_qi_decay_spec()` (`R/fct_access_e2sfca.R`) is to nudge each
+breakpoint up by **one representable double** — the smallest number the machine
+can add — via `p01_next_double_up()`:
+
+```r
+# Spacing in x's binary binade is 2^(floor(log2 x) - 52); adding it yields
+# the next representable double (base R has no C nextafter()).
+spacing <- 2^(floor(log2(x)) - (.Machine$double.digits - 1L))
+x + spacing
+```
+
+An exact-5.0-minute pair now falls just below the shifted breakpoint and keeps
+its intended weight of 1.00. No weight value changes; only the placement of
+mathematically-exact ties does.
+
+::: {.callout-note}
+## Why a floating-point trick instead of `<=`?
+
+The measure is delegated to a well-tested package rather than hand-rolled, so
+the code adapts to the package's convention instead of forking it. Shifting the
+breakpoint by one unit-in-the-last-place (ULP) is the minimal change that makes
+the package's left-open comparison reproduce a right-closed band exactly — it
+touches only values that land precisely on a boundary, and leaves every other
+pair untouched.
+:::
+
+Because that reasoning is easy to get wrong, `scripts/02-3_compute_e2sfca.R`
+does not trust it. It recomputes E2SFCA from an **independent, hand-coded**
+Luo–Qi formula and a four-pair toy network, then requires agreement with the
+package to better than `1e-12`:
+
+```r
+toy_expected <- c(
+  T1 = 10 / (100 * 1 + 50 * 0.68) * 1 + 20 / (100 * 0.22) * 0.22,
+  T2 = 10 / (100 * 1 + 50 * 0.68) * 0.68
+)
+# package result must match this hand calculation to < 1e-12, or the script stops
+```
+
+If the package ever changed its convention, the script would halt rather than
+ship a wrong number.
+
+## Desert classification
+
+With three continuous scores in hand, `scripts/02-4_classify_deserts.R` (via
+`classify_desert()` in `R/fct_access_classify.R`) applies the shared rule. A
+tract is a desert when access is **below 0.33 slots per child**. The comparison
+is strict:
+
+```r
+is_desert[defined] <- is.finite(score[defined]) &
+  score[defined] < desert_threshold      # desert_threshold = 0.33
+```
+
+::: {.callout-important}
+## Exactly 0.33 is *not* a desert
+
+The rule is `score < 0.33`, not `<=`. A tract sitting at exactly 0.33 is
+classified "Shortage" and excluded from the desert count. This boundary is
+applied identically to all three measures on the common 1,409-tract denominator,
+so no measure is advantaged by a rounding choice.
+:::
+
+Run on the frozen inputs, the same rule produces very different maps:
+
+| Measure | Desert tracts | Rate (of 1,409) |
+|---|---|---|
+| PPR | 875 | 62.1% |
+| 2SFCA | 647 | 45.9% |
+| E2SFCA (primary) | 690 | 49.0% |
+
+Under the primary E2SFCA measure, those 690 desert tracts hold **51.2%** of
+Alabama's children under 5 — just over half. The three-panel map below shows how
+the *same* threshold paints three different states.
+
+![Desert designation under PPR, 2SFCA, and E2SFCA on the common 1,409-tract reporting universe.](assets/figures/fig3-method-maps.png)
+
+## Does the catchment size drive the answer?
+
+A fair reader will suspect the 15-minute catchment is doing the work. So
+`scripts/02-5_catchment_sensitivity.R` sweeps a grid of **24 catchment-by-decay
+specifications** — seven uniform catchment sizes crossed with three decay
+families (21), plus three variable urban/rural scenarios (one per decay family):
+
+```r
+CUTOFFS <- c(5, 10, 15, 20, 30, 45, 60)
+DECAYS  <- c("binary", "stepped", "exponential")
+URBAN_CUTOFF <- 15;  RURAL_CUTOFF <- 45
+```
+
+Two findings matter. First, the uniform stepped desert rate falls
+**monotonically** as you widen the catchment — bigger travel budgets reach more
+capacity — and the 15-minute case reproduces the primary classification exactly:
+
+| Uniform stepped catchment | Desert rate |
+|---|---|
+| 5 min | 67.0% |
+| 15 min (primary baseline) | 49.0% |
+| 60 min | 37.8% |
+
+Exponential decay at 15 minutes lands at **48.0%**, close to the stepped
+baseline — the *shape* of decay matters far less than the *size* of the
+catchment.
+
+Second, and less obvious: a **variable** catchment of 15 minutes in urban tracts
+and 45 in rural tracts gives a **52.2%** desert rate — *higher* than the uniform
+15-minute rate of 49.0%, and reclassifying 661 tracts. Widening only the rural
+catchments does not simply hand rural children more reach; in the floating-
+catchment denominator it also adds **competitors** for each provider, and the
+competition can outweigh the extra reach. That counterintuitive result is a good
+reminder that catchment choices are not neutral scaling knobs.
+
+With three measures, three desert maps, and a sensitivity grid that says the
+catchment — not the decay shape — is the main lever, the next question is
+descriptive: *where* are these deserts, and do they cluster? That is
+[Distribution, gradient, and clustering](06-descriptive-and-clustering.qmd).

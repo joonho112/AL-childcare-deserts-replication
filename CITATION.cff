@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+title: >-
+  Replication Package: Mapping Child Care Deserts in Alabama:
+  A Methodological Comparison
+message: >-
+  If you use this replication package, please cite the associated
+  paper using the metadata in this file.
+type: software
+authors:
+  - given-names: JoonHo
+    family-names: Lee
+    email: jlee296@ua.edu
+    affiliation: The University of Alabama
+    orcid: 'https://orcid.org/0009-0006-4019-8703'
+repository-code: 'https://github.com/joonho112/AL-childcare-deserts-replication'
+url: 'https://joonho112.github.io/AL-childcare-deserts-replication/'
+keywords:
+  - child care deserts
+  - spatial accessibility
+  - two-step floating catchment area
+  - enhanced 2SFCA
+  - provider-to-population ratio
+  - measurement sensitivity
+  - replication
+license: MIT
+preferred-citation:
+  type: article
+  authors:
+    - given-names: JoonHo
+      family-names: Lee
+      email: jlee296@ua.edu
+      affiliation: The University of Alabama
+      orcid: 'https://orcid.org/0009-0006-4019-8703'
+  title: >-
+    Mapping Child Care Deserts in Alabama: A Methodological Comparison
+  year: 2026
+  journal: arXiv preprint
+  # TODO(author): fill in the arXiv identifier and DOI once the preprint is posted.
+  notes: 'arXiv preprint [identifier forthcoming]'

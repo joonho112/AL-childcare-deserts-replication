@@ -1,0 +1,180 @@
+# Getting started
+
+This chapter gets you from a fresh clone to a verified copy of the results in a
+couple of commands. It covers what you need installed, the two ways to work with
+the package, how to pick one, and how the repository is laid out. None of this
+requires the restricted data — reading and verifying the shipped results is the
+default path, and it works with nothing but R and a tiny reporting stack.
+
+## Requirements
+
+- **R ≥ 4.3.** The study was run under **R 4.6.0**, recorded in `sessioninfo.txt`;
+  the entry-point script enforces the 4.3 floor and stops with a clear message
+  below it. Anything from 4.3 upward will read and verify the package.
+- **Track A — a tiny reporting stack.** Just `here`, `readr`, and `digest`. No
+  spatial packages, no data, no compilation headaches.
+- **Track B — the full spatial-analysis stack.** `sf`, `spdep`, `spatialreg`,
+  `mgcv`, `tidycensus`, `osrm`, the tidyverse and reporting packages, and the
+  floating-catchment engine `accessibility`, **pinned to 1.5.0**. A full rerun
+  also needs a local **OSRM v26.7.3** routing server, built from the script
+  `scripts/01-4_setup_osrm.sh`.
+
+You do not install any of this by hand. The entry point `00_setup.R` reads which
+track you want, installs only what that track needs, loads it, and reports the
+version of every package as it goes. It also *warns* (rather than silently
+proceeding) if `accessibility` is present at a version other than 1.5.0, because
+that engine is version-sensitive and a different build can shift results.
+
+## The two tracks
+
+There are two honest ways to use this package, and which one you want depends
+entirely on whether you have the restricted inputs.
+
+| | **Track A — read & verify** | **Track B — full reproduction** |
+|---|---|---|
+| Starts from | this repository, nothing else | the restricted DHR + Melissa inputs and the public data |
+| You can | read the annotated code, follow this guide, verify every shipped result | regenerate every object, table, and figure from scratch |
+| Requires | R + a tiny reporting stack | R + the spatial stack + a DHR data agreement + Melissa (or a substitute geocoder) + public ACS/TIGER/OSM |
+| Data | none | restricted — see [Data and access](03-data-and-access.qmd) |
+
+**Track A is the default, and it is enough for most readers.** You can read every
+line of the analysis, follow the methodological reasoning chapter by chapter, and
+confirm that the shipped tables, figures, and headline numbers are exactly what
+the paper reports — all without touching a single restricted file. **Track B** is
+for readers who have obtained the inputs and want to rebuild the whole analysis
+end to end.
+
+## Choosing a track
+
+The track is set with the `P01_TRACK` environment variable *before* you source the
+setup script. Track A is assumed if you set nothing:
+
+```r
+source("00_setup.R")                                 # Track A (read & verify) — the default
+```
+
+To opt into the full pipeline and its heavier dependency stack:
+
+```r
+Sys.setenv(P01_TRACK = "B"); source("00_setup.R")    # Track B (full reproduction)
+```
+
+`00_setup.R` selects the track, enforces the R-version floor, installs and loads
+the right packages, resolves every path through `R/fct_io.R`, sets the default
+preparation seed (`20260715`), and prints the next step for the track you chose.
+Run it from the repository root, or open
+`AL-childcare-deserts-replication.Rproj` in RStudio first so the working
+directory is set for you.
+
+## Quick start (Track A)
+
+From the repository root, two commands verify the entire package:
+
+```r
+source("00_setup.R")                # checks R, loads the reporting stack, sets paths
+```
+
+```{.bash}
+Rscript manifest/verify_outputs.R   # recompute + check every shipped result's SHA-256
+```
+
+You should see:
+
+```
+83 OK, 0 FAIL
+```
+
+That line is the whole point of Track A. `verify_outputs.R` walks the ledger of
+shipped artifacts, recomputes the SHA-256 hash of each one, and compares it to the
+recorded value. `83 OK, 0 FAIL` means every result in this repository is
+byte-for-byte the one the paper reports — the guide you are reading and the
+published paper cannot have drifted apart. Any mismatch prints as a `FAIL` and the
+script exits non-zero, so it is safe to wire into CI.
+
+::: {.callout-important}
+Track A verifies the **shipped results**; it does not rebuild them from data,
+because the package ships **code and results, not data**. A full rebuild is Track
+B, and it requires inputs this package cannot redistribute. See [Data and
+access](03-data-and-access.qmd) for what those inputs are and how to obtain them.
+:::
+
+## Repository layout
+
+Here is the whole package at a glance. Each directory is the subject of one or
+more chapters later in this guide.
+
+```
+AL-childcare-deserts-replication/
+├── README.md                  # package overview + quick start
+├── LICENSE                    # MIT (code only; data governed separately)
+├── CITATION.cff               # paper + software metadata
+├── 00_setup.R                 # track-aware entry point (packages, paths, seed)
+├── sessioninfo.txt            # the frozen R 4.6.0 environment
+├── AL-childcare-deserts-replication.Rproj
+├── R/                         # 20 annotated helper modules (fct_*.R)
+├── scripts/                   # the 28-step numbered pipeline + _run_order.md
+├── restricted-data/           # empty; its README is the data contract
+├── data/
+│   └── DATA_ACCESS.md         # how to obtain the restricted + public inputs
+├── outputs/                   # the shipped results (code output, no data)
+│   ├── key_numbers.csv        # frozen headline registry (+ .sha256 sidecar)
+│   ├── tables/                # T1–T6 (.tex + .html) + aggregate result tables
+│   └── figures/               # F1–F8 (.pdf + .png) + diagnostics
+├── manifest/                  # SHA-256 ledger (pipeline_manifest.csv) + verify_outputs.R
+├── verification/              # reproduction map + reader-facing expected values
+├── provenance/                # scrubbed source inventory + routing metadata
+└── guide/                     # this Quarto book → GitHub Pages
+```
+
+A few orientation notes. The **`R/`** modules are pure helper functions, named
+`fct_*.R` by the job they do — `fct_access_e2sfca.R` holds the E2SFCA engine,
+`fct_agreement.R` the κ and correlation code, and so on. The **`scripts/`** folder
+holds the numbered, run-once pipeline; its canonical order is spelled out in
+`_run_order.md`, and each step declares its inputs, outputs, and the
+validation gate it must pass. **`restricted-data/`** ships empty on purpose: its
+`README.md` is the data contract that tells a Track-B reader exactly which objects
+and columns to place there.
+
+## The reproduction contract
+
+The package is built on one discipline: **the paper's numbers are never
+hard-typed.** Every figure and table in the paper is generated directly from
+`outputs/key_numbers.csv`, and that registry is itself rebuilt from canonical
+sources by `scripts/07-2_rebuild_key_numbers.R` — never edited by hand. This guide
+then *quotes* those registry values in prose, and every one is traceable back to a
+`key` in that file — so you can check any number the guide states against the
+shipped registry yourself (`verification/expected/headline-numbers.csv` lists the
+headline anchors for exactly that).
+
+Three layers make that claim checkable:
+
+- **The registry.** `outputs/key_numbers.csv` is the single source of truth for
+  every headline value, each row carrying its key, value, unit, and the script
+  that produced it.
+- **The ledger.** `manifest/pipeline_manifest.csv` records the SHA-256 hash of
+  every shipped artifact. `manifest/verify_outputs.R` recomputes those hashes and
+  fails loudly on any mismatch — this is the `83 OK, 0 FAIL` check above.
+- **The expectations.** `verification/` holds a reproduction map and a set of
+  reader-facing expected values, so you can trace any published figure back to the
+  script and the registry key that produced it.
+
+Reproducibility also means the moving parts are pinned. Seeds are fixed — the
+default preparation seed is `20260715`, and the bootstrap, permutation,
+spatial-model, and GAM procedures each use a separately documented seed recorded
+in their producing script. Projections are explicit — distance and area use
+**EPSG:26930**, urban overlap uses **EPSG:5070**, and the web maps use
+**EPSG:4326**. And the floating-catchment engine is pinned to `accessibility`
+**1.5.0**. The honest limit: Track A reproduces the shipped results exactly, and a
+Track-B rerun reproduces them given the same restricted inputs and pinned
+environment — travel times additionally depend on the exact OSRM v26.7.3 build and
+OSM extract recorded in `provenance/`. The [Reproducibility](10-reproducibility.qmd)
+chapter returns to all of this in detail.
+
+## Where to go next
+
+If you only need to read and verify, you are ready — start working through the
+pipeline chapters beginning with [Data preparation](04-data-preparation.qmd). If
+you intend to rebuild the analysis from source, continue to [Data and
+access](03-data-and-access.qmd), which explains the restricted and public inputs,
+why even the derived provider coordinates are withheld, and how a legitimate
+researcher obtains each one.

@@ -1,0 +1,41 @@
+\begin{table}[t]
+\caption*{
+{\fontsize{8}{10}\selectfont  Table 5. Conditional associations with E2SFCA accessibility\fontsize{6}{8}\selectfont } \\ 
+{\fontsize{6}{8}\selectfont  Coefficient estimates with standard errors in parentheses for log(1 + E2SFCA)\fontsize{6}{8}\selectfont }
+} 
+\fontsize{6.0pt}{7.0pt}\selectfont
+\begin{tabular*}{1\linewidth}{@{\extracolsep{\fill}}l|rrrrrr}
+\toprule
+ & \multicolumn{2}{c}{{Nonspatial}} & \multicolumn{2}{c}{{Queen-W spatial regression}} & \multicolumn{2}{c}{{Coordinate residualization}} \\ 
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+ & Geo OLS & Full OLS & SAR & SEM & Spatial+ k100 & Residual SD \\ 
+\midrule\addlinespace[2.5pt]
+Log tract total polygon area & -0.197 (0.023) & -0.081 (0.025) & -0.053 (0.022) & -0.076 (0.022) & -0.078 (0.024) & 0.536 \\ 
+Log(1 + population density) & -0.087 (0.022) & 0.048 (0.024) & 0.050 (0.022) & 0.066 (0.023) & 0.100 (0.025) & 0.515 \\ 
+Share of tract land overlapping 2020 urban areas & 0.049 (0.013) & 0.016 (0.013) & -0.004 (0.012) & -0.001 (0.013) & 0.002 (0.014) & 0.553 \\ 
+Population below poverty & — & -0.004 (0.009) & -0.006 (0.009) & -0.012 (0.009) & -0.013 (0.009) & 0.875 \\ 
+Households receiving SNAP & — & -0.007 (0.011) & -0.006 (0.010) & -0.008 (0.010) & -0.003 (0.011) & 0.847 \\ 
+Children in households receiving public assistance & — & -0.008 (0.010) & -0.005 (0.008) & 0.000 (0.008) & 0.001 (0.009) & 0.865 \\ 
+Civilian labor force unemployed & — & -0.001 (0.007) & -0.000 (0.006) & 0.001 (0.005) & 0.002 (0.006) & 0.919 \\ 
+Female labor-force participation, age 16+ & — & 0.004 (0.006) & 0.004 (0.006) & 0.006 (0.006) & 0.009 (0.006) & 0.899 \\ 
+Population not White alone & — & 0.041 (0.009) & 0.027 (0.008) & 0.041 (0.009) & 0.035 (0.011) & 0.639 \\ 
+Hispanic or Latino population & — & -0.012 (0.005) & -0.008 (0.005) & -0.007 (0.006) & -0.004 (0.006) & 0.860 \\ 
+Median household income & — & -0.032 (0.008) & -0.030 (0.008) & -0.028 (0.009) & -0.025 (0.009) & 0.831 \\ 
+Households with no vehicle & — & 0.021 (0.007) & 0.019 (0.007) & 0.021 (0.007) & 0.025 (0.007) & 0.894 \\ 
+Workers commuting at least 60 minutes & — & -0.008 (0.006) & -0.004 (0.005) & -0.007 (0.006) & -0.009 (0.006) & 0.758 \\ 
+Households without internet access & — & 0.024 (0.009) & 0.016 (0.007) & 0.012 (0.008) & 0.014 (0.008) & 0.781 \\ 
+Renter households paying at least 30\% of computed income & — & -0.002 (0.007) & -0.000 (0.005) & 0.001 (0.005) & 0.004 (0.006) & 0.975 \\ 
+\bottomrule
+\end{tabular*}
+\begin{minipage}{\linewidth}
+\vspace{.05em}
+N = 1,397 complete-case reporting tracts for every model; outcome is log(1 + E2SFCA). All 15 predictors are retained without variable selection. Geography-only OLS contains the first three rows, so its socioeconomic cells are intentionally blank.\\
+OLS standard errors are HC3 heteroskedasticity-robust. SAR and SEM standard errors are maximum-likelihood model-based. SAR entries are structural coefficients rather than direct, indirect, or total impacts. All estimates are conditional descriptive associations, not causal effects.\\
+OLS, SAR, and SEM coefficients represent a one-complete-case-SD increase in the original predictor. Spatial+ represents one original-SD unit of the predictor component remaining after a coordinate-only thin-plate smooth; residuals are not re-standardized. The final column reports each residual component's empirical SD in original z units, so Spatial+ magnitudes are not directly identical estimands.\\
+Spatial+ standard errors are conditional stage-2 model-based quantities. They do not propagate stage-1 predictor-residualization or smoothing uncertainty and are not heteroskedasticity-robust.\\
+The prespecified primary Spatial+ k = 100 basis is diagnostically inadequate: outcome k-index = 0.858 (k-check p = 0.0000) and residual Moran's I = 0.076 (permutation p = 0.0001). The post-QA k = 250 diagnostic resolves the outcome-smooth signal (k-index = 0.992), but 11 of 15 stage-1 smooths retain inadequacy/caution flags. k = 250 is diagnostic only and does not replace the prespecified k = 100 column.\\
+ACS covariates are point estimates; ACS MOE/CV and measurement error are not propagated through these regression uncertainty estimates. High-CV demand/covariate sensitivity results should accompany interpretation.\\
+Sources: 05\_nonspatial\_models.rds, 05\_spatial\_models.rds, and independently audited 05\_spec\_sensitivity.rds.\\
+\end{minipage}
+\end{table}
+

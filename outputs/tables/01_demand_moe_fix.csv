@@ -1,0 +1,13 @@
+metric,legacy_value,fresh_value,difference_fresh_minus_legacy,unit,note
+spatial_tracts,1436,1436,0,tracts,Explicit 2020 TIGER cartographic universe.
+total_under5,294417,294417,0,children,Fresh B01001 sex-specific estimates exactly preserve the legacy total.
+zero_demand_tracts,27,27,0,tracts,Fresh audit corrects the plan/TWP value of 23 to 27.
+under5_estimate_max_abs_difference,0,0,0,children,Exact GEOID-level reconciliation.
+moe_distinct,1,1246,1245,distinct values,Legacy scalar broadcast is replaced by tract-level RSS.
+moe_min,5267.2950363540485,10.770329614269007,-5256.5247067397795,children (90% MOE),Legacy value is the same statewide scalar in every tract.
+moe_median,5267.2950363540485,103.04124744749312,-5164.253788906555,children (90% MOE),Legacy value is the same statewide scalar in every tract.
+moe_max,5267.2950363540485,571.6161299333671,-4695.678906420681,children (90% MOE),Legacy value is the same statewide scalar in every tract.
+cv_missing,27,27,0,tracts,CV is NA exactly when total_under5E is zero.
+high_cv_count_at_0.40,1409,605,-804,tracts,Both columns use CV=(MOE/1.645)/estimate and threshold 0.40.
+high_cv_percent_all_tracts,98.11977715877437,42.13091922005571,-55.98885793871866,percent,"Denominator is all 1,436 spatial tracts; nonzero-only percent is separate."
+moe_estimate_pearson_correlation,,0.8690144058750416,,correlation,Legacy correlation is undefined because its MOE is constant.

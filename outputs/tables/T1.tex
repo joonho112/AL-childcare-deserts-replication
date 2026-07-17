@@ -1,0 +1,52 @@
+\begin{table}[t]
+\caption*{
+{\fontsize{9}{11}\selectfont  Table 1. Descriptive characteristics of supply, demand, and access\fontsize{7}{8}\selectfont } \\ 
+{\fontsize{7}{8}\selectfont  Alabama licensed child care and 2020 Census tracts\fontsize{7}{8}\selectfont }
+} 
+\fontsize{7.0pt}{8.0pt}\selectfont
+\begin{tabular*}{1\linewidth}{@{\extracolsep{\fill}}l|lrrr}
+\toprule
+ & Unit and weighting & Overall & Urban & Rural \\ 
+\midrule\addlinespace[2.5pt]
+\multicolumn{5}{>{\raggedright\arraybackslash}m{1\linewidth}}{\parbox{\linewidth}{Supply}} \\[2.5pt] 
+\midrule\addlinespace[2.5pt]
+Licensed providers & Count; not weighted & 2,164 & — & — \\ 
+Licensed day slots & Licensed day slots; not weighted & 117,062 & — & — \\ 
+Original QRIS tier missing & Providers; not weighted & 422 & — & — \\ 
+\midrule\addlinespace[2.5pt]
+\multicolumn{5}{>{\raggedright\arraybackslash}m{1\linewidth}}{\parbox{\linewidth}{Demand}} \\[2.5pt] 
+\midrule\addlinespace[2.5pt]
+Census tracts & Count; not weighted & 1,436 & 611 & 825 \\ 
+Reporting-eligible tracts & Count; not weighted & 1,409 & 593 & 816 \\ 
+Children under age 5 & Children under age 5; not weighted & 294,417 & 126,894 & 167,523 \\ 
+High-CV reporting tracts & Count; not weighted & 605 & 303 & 302 \\ 
+\midrule\addlinespace[2.5pt]
+\multicolumn{5}{>{\raggedright\arraybackslash}m{1\linewidth}}{\parbox{\linewidth}{Access}} \\[2.5pt] 
+\midrule\addlinespace[2.5pt]
+Mean PPR access & Slots per child; unweighted tracts & 1.160 & 2.002 & 0.548 \\ 
+Mean 2SFCA access & Slots per child; unweighted tracts & 0.423 & 0.626 & 0.275 \\ 
+Mean E2SFCA access & Slots per child; unweighted tracts & 0.428 & 0.648 & 0.268 \\ 
+Child-weighted mean PPR access & Slots per child; child-weighted & 0.394 & 0.595 & 0.242 \\ 
+Child-weighted mean 2SFCA access & Slots per child; child-weighted & 0.394 & 0.584 & 0.250 \\ 
+Child-weighted mean E2SFCA access & Slots per child; child-weighted & 0.394 & 0.598 & 0.240 \\ 
+\midrule\addlinespace[2.5pt]
+\multicolumn{5}{>{\raggedright\arraybackslash}m{1\linewidth}}{\parbox{\linewidth}{Desert classification}} \\[2.5pt] 
+\midrule\addlinespace[2.5pt]
+PPR desert rate & Percent; unweighted tracts & 62.1\% & 44.2\% & 75.1\% \\ 
+2SFCA desert rate & Percent; unweighted tracts & 45.9\% & 13.7\% & 69.4\% \\ 
+E2SFCA desert rate & Percent; unweighted tracts & 49.0\% & 17.0\% & 72.2\% \\ 
+PPR child-weighted desert rate & Percent; child-weighted & 66.0\% & 50.0\% & 78.2\% \\ 
+2SFCA child-weighted desert rate & Percent; child-weighted & 48.3\% & 18.2\% & 71.1\% \\ 
+E2SFCA child-weighted desert rate & Percent; child-weighted & 51.2\% & 20.4\% & 74.6\% \\ 
+\bottomrule
+\end{tabular*}
+\begin{minipage}{\linewidth}
+\vspace{.05em}
+N = 1,436 2020 Census tracts; access and desert estimates use the 1,409 tracts with a positive ACS under-five estimate. Urban tracts have at least 50\% land-area overlap with a 2020 Census urban area.\\
+Children under age 5 are ACS 2019-2023 five-year estimates. CV = (MOE / 1.645) / estimate; high-CV denotes CV > 0.40. The 27 zero-demand tracts have undefined CV and are excluded from access rates.\\
+Unweighted means give each reporting tract equal weight; child-weighted values use the ACS under-five estimate. Desert means access < 0.33 licensed day slots per child.\\
+Provider counts and licensed day slots use the administrative registry universe; accessibility measures use routed provider coordinates. No individual child, household, or provider identifiers are displayed.\\
+Source: 03\_table1\_components.rds and its canonical 03\_table1\_render\_body.csv.\\
+\end{minipage}
+\end{table}
+

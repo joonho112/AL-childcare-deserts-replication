@@ -1,0 +1,53 @@
+target,kind,paper_location,reproducing_script,source_of_truth,value,status
+Analytic providers,value,Methods/Table 1,scripts/01-1_prepare_supply.R,key_numbers:n_providers_analytic,2164,REGISTRY
+Licensed day slots,value,Methods/Table 1,scripts/01-1_prepare_supply.R,key_numbers:total_day_slots,117062,REGISTRY
+Census tracts (spatial universe),value,Methods,scripts/01-2_prepare_demand.R,key_numbers:n_tracts,1436,REGISTRY
+Reporting-eligible tracts (nonzero demand),value,Methods (primary denominator),scripts/01-5_build_master_frames.R,key_numbers:n_tracts_nonzero_demand,1409,REGISTRY
+Children under 5,value,Methods/Table 1,scripts/01-2_prepare_demand.R,key_numbers:total_under5,294417,REGISTRY
+Statewide slots per child,value,Results 4.1,scripts/01-5_build_master_frames.R,key_numbers:slots_per_child_state,0.398,REGISTRY
+Routed OD pairs,value,Methods/Appendix B,scripts/01-5_build_master_frames.R,key_numbers:n_od_pairs,1430357,REGISTRY
+Tracts with no provider <=15 min,value,Results/Appendix B,scripts/01-5_build_master_frames.R,key_numbers:n_tracts_no_provider_15min,198,REGISTRY
+Tracts with no provider <=60 min,value,Results/Appendix B,scripts/01-5_build_master_frames.R,key_numbers:n_tracts_no_provider_60min,0,REGISTRY
+PPR desert count,value,Results 4.3/Table 2,scripts/02-4_classify_deserts.R,key_numbers:desert_tracts_ppr,875,REGISTRY
+PPR desert rate,value,Results 4.3/Table 2,scripts/02-4_classify_deserts.R,key_numbers:desert_rate_ppr,62.1%,REGISTRY
+2SFCA desert count,value,Results 4.3/Table 2,scripts/02-4_classify_deserts.R,key_numbers:desert_tracts_2sfca,647,REGISTRY
+2SFCA desert rate,value,Results 4.3/Table 2,scripts/02-4_classify_deserts.R,key_numbers:desert_rate_2sfca,45.9%,REGISTRY
+E2SFCA desert count (primary),value,Results 4.3/Table 2,scripts/02-4_classify_deserts.R,key_numbers:desert_tracts_e2sfca,690,REGISTRY
+E2SFCA desert rate (primary),value,Results 4.3/Table 2,scripts/02-4_classify_deserts.R,key_numbers:desert_rate_e2sfca,49.0%,REGISTRY
+E2SFCA desert child share,value,Results 4.1,scripts/02-4_classify_deserts.R,key_numbers:desert_children_pct_e2sfca,51.2%,REGISTRY
+Rural E2SFCA desert rate,value,Results 4.1,scripts/03-3_urban_rural_gradient.R,key_numbers:desert_rate_e2sfca_rural,72.2%,REGISTRY
+Urban E2SFCA desert rate,value,Results 4.1,scripts/03-3_urban_rural_gradient.R,key_numbers:desert_rate_e2sfca_urban,17.0%,REGISTRY
+Rural-vs-urban desert risk ratio,value,Results 4.1,scripts/03-3_urban_rural_gradient.R,key_numbers:desert_rr_e2sfca_rural_vs_urban,4.24,REGISTRY
+Mean E2SFCA access (rural / urban),value,Results 4.1,scripts/03-3_urban_rural_gradient.R,key_numbers:mean_e2sfca_rural / mean_e2sfca_urban,0.268 / 0.648,REGISTRY
+Global Moran's I (E2SFCA; Queen),value,Results 4.1,scripts/03-1_distributions_eda.R,key_numbers:moran_i_e2sfca_queen,0.368,REGISTRY
+Counties 100% E2SFCA desert,value,Results 4.1,scripts/03-4_county_profiles.R,key_numbers:n_counties_100pct_e2sfca_desert,4,REGISTRY
+PPR-E2SFCA Pearson r,value,Results 4.3/Table 3,scripts/04-1_correlation_agreement.R,key_numbers:pearson_ppr_e2sfca,0.127,REGISTRY
+2SFCA-E2SFCA Pearson r,value,Results 4.3/Table 3,scripts/04-1_correlation_agreement.R,key_numbers:pearson_2sfca_e2sfca,0.962,REGISTRY
+PPR-E2SFCA Cohen kappa,value,Results 4.3/Table 3,scripts/04-1_correlation_agreement.R,key_numbers:kappa_ppr_e2sfca,0.451,REGISTRY
+2SFCA-E2SFCA Cohen kappa,value,Results 4.3/Table 3,scripts/04-1_correlation_agreement.R,key_numbers:kappa_2sfca_e2sfca,0.828,REGISTRY
+Three-method Fleiss kappa,value,Results 4.3/Table 3,scripts/04-1_correlation_agreement.R,key_numbers:fleiss_kappa_three_methods,0.556,REGISTRY
+PPR-only deserts (discordance),value,Results 4.3,scripts/04-4_discordance_analysis.R,key_numbers:ppr_desert_only_tracts,287,REGISTRY
+E2SFCA-only deserts (discordance),value,Results 4.3,scripts/04-4_discordance_analysis.R,key_numbers:e2sfca_desert_only_tracts,102,REGISTRY
+Always-desert tracts (stability),value,Results 4.3/Table 4,scripts/04-3_stability_analysis.R,key_numbers:stability_always_desert_tracts,519,REGISTRY
+Threshold-sensitive tracts,value,Results 4.3/Table 4,scripts/04-3_stability_analysis.R,key_numbers:stability_threshold_sensitive_tracts,370,REGISTRY
+Never-desert tracts,value,Results 4.3/Table 4,scripts/04-3_stability_analysis.R,key_numbers:stability_never_desert_tracts,520,REGISTRY
+Catchment sensitivity (stepped 5/15/60 min),value,Results 4.3/Fig 5,scripts/02-5_catchment_sensitivity.R,key_numbers:desert_rate_stepped_05min/15min/60min,67.0% / 49.0% / 37.8%,REGISTRY
+Variable urban15/rural45 desert rate,value,Results 4.3/Fig 5,scripts/02-5_catchment_sensitivity.R,key_numbers:desert_rate_variable_stepped_u15_r45,52.2%,REGISTRY
+OLS R2 (geography-only / full),value,Results 4.2,scripts/05-2_nonspatial_regression.R,key_numbers:nonspatial_ols_geo_r2 / _full_r2,0.382 / 0.449,REGISTRY
+Logistic AUC (geography-only / full),value,Results 4.2,scripts/05-2_nonspatial_regression.R,key_numbers:nonspatial_logit_geo_auc / _full_auc,0.835 / 0.863,REGISTRY
+OLS residual Moran's I,value,Results 4.2,scripts/05-3_spatial_regression.R,key_numbers:spatial_ols_residual_moran_i,0.203,REGISTRY
+Model AIC (OLS / SAR / SEM),value,Results 4.2/Table 5,scripts/05-3_spatial_regression.R,key_numbers:spatial_ols_aic / _sar_aic / _sem_aic,-609.4 / -728.4 / -750.4 (SEM lowest),REGISTRY
+SAR rho / SEM lambda,value,Results 4.2/Table 5,scripts/05-3_spatial_regression.R,key_numbers:spatial_sar_rho / spatial_sem_lambda,0.380 / 0.464,REGISTRY
+Spatial+ outcome k-index (basis check),value,Results 4.2/Appendix G,scripts/05-4_spec_sensitivity.R,key_numbers:spec_sensitivity_primary_outcome_k_index,0.858 (basis inadequate; coefficient claims not robust),REGISTRY
+Figure 1 -- access map,figure,Fig 1,figures-src/build_figures.R (analytic twin: scripts/06-2 F1),outputs/figures/paper/fig1-access-map.pdf,tract E2SFCA access categories,DERIVED
+Figure 2 -- coefficient plot,figure,Fig 2,figures-src/build_figures.R (analytic twin: scripts/06-2 F8),outputs/figures/paper/fig2-coefficients.pdf,cross-specification coefficients,DERIVED
+Figure 3 -- three-method desert maps,figure,Fig 3,figures-src/build_figures.R (analytic twin: scripts/06-2 F2),outputs/figures/paper/fig3-method-maps.pdf,PPR/2SFCA/E2SFCA at common 0.33 threshold,DERIVED
+Figure 4 -- discordance map,figure,Fig 4,figures-src/build_figures.R (analytic twin: scripts/06-2 F6),outputs/figures/paper/fig4-discordance.pdf,PPR-only vs E2SFCA-only deserts,DERIVED
+Figure 5 -- sensitivity,figure,Fig 5,figures-src/build_figures.R (analytic twin: scripts/06-2 F5),outputs/figures/paper/fig5-sensitivity.pdf,threshold + catchment prevalence curves,DERIVED
+Figure 6 -- stability map,figure,Fig 6,figures-src/build_figures.R,outputs/figures/paper/fig6-stability.pdf,always/threshold-sensitive/never desert,DERIVED
+Table 1 -- descriptives,table,Table 1,scripts/06-3_publication_tables.R,outputs/tables/T1.tex,supply/demand/access by overall/urban/rural,DERIVED
+Table 2 -- prevalence by measure,table,Table 2,scripts/06-3_publication_tables.R,outputs/tables/T2.tex,desert prevalence by measure,DERIVED
+Table 3 -- agreement,table,Table 3,scripts/06-3_publication_tables.R,outputs/tables/T3.tex,r / agreement / kappa with bootstrap CIs,DERIVED
+Table 4 -- stability,table,Table 4,scripts/06-3_publication_tables.R,outputs/tables/T4.tex,stability categories,DERIVED
+Table 5 -- cross-specification models,table,Appendix G/Table 5,scripts/06-3_publication_tables.R,outputs/tables/T5.tex,OLS/SAR/SEM/Spatial+ coefficients,DERIVED
+Table 6 -- county appendix,table,Appendix D/Table 6,scripts/06-3_publication_tables.R,outputs/tables/T6.tex,all 67 counties,DERIVED

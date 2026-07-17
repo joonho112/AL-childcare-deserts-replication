@@ -1,0 +1,26 @@
+\begin{table}[t]
+\caption*{
+{\fontsize{8}{10}\selectfont  Table 2. Child care desert prevalence by accessibility method\fontsize{6}{8}\selectfont } \\ 
+{\fontsize{6}{8}\selectfont  Common 0.33 licensed-day-slots-per-child threshold\fontsize{6}{8}\selectfont }
+} 
+\fontsize{6.0pt}{7.0pt}\selectfont
+\begin{tabular*}{1\linewidth}{@{\extracolsep{\fill}}l|rrrrrrr}
+\toprule
+ &  & \multicolumn{2}{c}{{Accessibility score}} & \multicolumn{4}{c}{{Desert classification}} \\ 
+\cmidrule(lr){3-4} \cmidrule(lr){5-8}
+ & Eligible tracts & Mean access & Median access & Desert tracts & Tract desert rate & Children in desert tracts & Child-weighted desert rate \\ 
+\midrule\addlinespace[2.5pt]
+Provider-to-population ratio (PPR) & 1,409 & 1.160 & 0.143 & 875 & 62.1\% & 194,389 & 66.0\% \\ 
+Two-step floating catchment area (2SFCA) & 1,409 & 0.423 & 0.361 & 647 & 45.9\% & 142,318 & 48.3\% \\ 
+Enhanced two-step floating catchment area (E2SFCA) & 1,409 & 0.428 & 0.342 & 690 & 49.0\% & 150,819 & 51.2\% \\ 
+\bottomrule
+\end{tabular*}
+\begin{minipage}{\linewidth}
+\vspace{.05em}
+N = 1,409 reporting-eligible 2020 Census tracts with positive ACS 2019-2023 under-five estimates; the same tract denominator and strict access < 0.33 rule are used for all methods.\\
+Score means and tract desert rates are unweighted across tracts. Child-weighted desert rates weight the binary tract classification by the ACS under-five estimate; high ACS sampling variability is addressed in sensitivity analyses using CV <= 0.40.\\
+PPR is contained provider-to-population ratio; 2SFCA uses routed 15-minute catchments; E2SFCA applies stepped distance decay within the routed catchment.\\
+Source: 03\_table1\_components.rds (derived from 02\_deserts\_classified.rds).\\
+\end{minipage}
+\end{table}
+

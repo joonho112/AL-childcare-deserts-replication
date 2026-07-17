@@ -1,0 +1,11 @@
+model_id,model_role,test,statistic,df,p_value,robust_adjusted,interpretation
+ols_log1p_full_reference,primary_full,RSerr,161.79328146776294,1,0,FALSE,unadjusted Rao score spatial-error diagnostic
+ols_log1p_full_reference,primary_full,RSlag,142.13677423949218,1,0,FALSE,unadjusted Rao score spatial-lag diagnostic
+ols_log1p_full_reference,primary_full,adjRSerr,21.57441975611295,1,3.403612113150878e-6,TRUE,adjusted/robust Rao score spatial-error diagnostic
+ols_log1p_full_reference,primary_full,adjRSlag,1.917912527842179,1,0.16608696473336992,TRUE,adjusted/robust Rao score spatial-lag diagnostic
+ols_log1p_full_reference,primary_full,SARMA,163.71119399560513,2,0,FALSE,joint lag/error Rao score diagnostic
+ols_log1p_geo_reference,geo_only_sensitivity,RSerr,243.31853899075512,1,0,FALSE,unadjusted Rao score spatial-error diagnostic
+ols_log1p_geo_reference,geo_only_sensitivity,RSlag,217.64409942606616,1,0,FALSE,unadjusted Rao score spatial-lag diagnostic
+ols_log1p_geo_reference,geo_only_sensitivity,adjRSerr,27.43128531764849,1,1.627764790734787e-7,TRUE,adjusted/robust Rao score spatial-error diagnostic
+ols_log1p_geo_reference,geo_only_sensitivity,adjRSlag,1.7568457529594965,1,0.18501843520622785,TRUE,adjusted/robust Rao score spatial-lag diagnostic
+ols_log1p_geo_reference,geo_only_sensitivity,SARMA,245.0753847437146,2,0,FALSE,joint lag/error Rao score diagnostic

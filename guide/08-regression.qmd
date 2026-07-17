@@ -1,0 +1,211 @@
+# Explaining access: non-spatial and spatial models (Phase 5)
+
+The [agreement chapter](07-agreement-and-designation.qmd) settled *which* places
+are deserts and how stable those labels are. Phase 5 turns to the paper's second
+research question: **what tract characteristics go together with low access?**
+Four scripts — `05-1` through `05-4` — build up from simple correlations to
+spatial models and, finally, to a specification audit that checks whether any of
+it survives spatial confounding.
+
+::: {.callout-important}
+**These models are descriptive, not causal.** Every association in this chapter
+describes how access and tract characteristics co-vary across Alabama in 2023.
+None of it identifies an effect: there is no intervention, no counterfactual, and
+no claim that changing a covariate would change access. The code says so in its
+own metadata (`analysis_scope = "descriptive ... not causal"`), and the point is
+worth repeating at every step below.
+:::
+
+All models use the primary E2SFCA measure and are quoted from
+`outputs/key_numbers.csv`.
+
+## Bivariate associations
+
+`scripts/05-1_bivariate_associations.R` starts with the simplest question: how
+does continuous E2SFCA access rank-correlate with each tract characteristic? It
+reports **Spearman $\rho$** (a rank correlation, robust to the heavy right skew in
+the access scores) for a battery of 15 primary predictors. The strongest
+associations are all geographic:
+
+- **log tract area: $\rho = -0.67$** (the single strongest) — big tracts are
+  rural, and rural means low access;
+- **log population density: $\rho = +0.64$**;
+- **urban overlap share: $\rho = +0.63$**;
+- **minority share: $\rho = +0.47$**;
+- **poverty rate: $\rho = +0.25$** — and note the *positive* sign.
+
+That positive poverty correlation is a genuine finding, not a coding slip. Higher
+access goes with higher poverty because poor tracts are disproportionately urban,
+where providers cluster. It reflects **urban co-location, not protection** — an
+association you would badly misread as a causal story.
+
+For the binary desert outcome the script adds HC3 logistic **odds ratios** (per
+one standard deviation of each predictor) and **Hedges' $g$** standardized mean
+differences between desert and non-desert tracts. Because it screens many
+predictors at once, it controls the false-discovery rate with a
+**Benjamini-Hochberg** adjustment, applied only within the primary battery:
+
+```r
+adjust_primary_bh <- function(p_value, analysis_role) {
+  adjusted <- rep(NA_real_, length(p_value))
+  primary <- analysis_role == "primary" & is.finite(p_value)
+  adjusted[primary] <- stats::p.adjust(p_value[primary], method = "BH")
+  adjusted
+}
+```
+
+## Non-spatial regression
+
+`scripts/05-2_nonspatial_regression.R` fits nested models on one **shared
+1,397-tract complete-case sample** (686 desert, 711 non-desert). Fixing the sample
+across every model is what makes the nesting honest — the geography-only and full
+models are compared on identical tracts:
+
+```r
+model_keep <- analysis$eligible & complete_predictors &
+  is.finite(analysis$y_access_raw) & !is.na(analysis$y_desert)
+```
+
+The predictors are standardized (so each coefficient is a per-SD change), and the
+models are built in nested pairs:
+
+```r
+formulas <- list(
+  ols_log1p_geo  = make_formula("y_access_log1p", geo_terms),   # 3 geography
+  ols_log1p_full = make_formula("y_access_log1p", full_terms),  # + 12 SES
+  # ...
+  logit_geo  = make_formula("y_desert", geo_terms),
+  logit_full = make_formula("y_desert", full_terms)
+)
+```
+
+On the continuous outcome — `log(1 + E2SFCA)`, chosen over the raw score because
+it is defined at zero and tames the skew — a **geography-only model reaches
+$R^2 = 0.382$**, and **adding all 12 socioeconomic covariates lifts it to
+$R^2 = 0.449$** (a gain of just 0.067). Geography does the heavy lifting; the
+socioeconomic block adds little once area, density, and urbanicity are in.
+
+On desert status, the nested logistic models move the **in-sample AUC from 0.835
+to 0.863**. Two plain-language definitions are worth pinning down here:
+
+- **AUC** (area under the ROC curve) is the probability that the model assigns a
+  higher desert risk to a randomly chosen desert tract than to a randomly chosen
+  non-desert one. 0.5 is a coin flip; 1.0 is perfect separation. These values are
+  *in-sample* — apparent fit, not validated out-of-sample performance.
+- **HC3** standard errors are *heteroskedasticity-consistent*: the spread of the
+  residuals is not constant across tracts, so ordinary standard errors would
+  misstate precision. HC3 reweights the residuals to keep the standard errors
+  honest without assuming constant variance. The script uses them throughout.
+
+Everything here remains a description of associations on 1,397 Alabama tracts.
+
+## Spatial regression
+
+Tracts are not independent — neighbors resemble neighbors — and
+`scripts/05-3_spatial_regression.R` confirms the OLS residuals carry exactly that
+signal. **Residual Moran's I = 0.203 ($p < .001$)**: a tract's residual looks like
+its neighbors' residuals far more than chance allows, so the non-spatial standard
+errors cannot be trusted as they stand.
+
+The next question is *what kind* of dependence. The script runs adjusted **Rao
+score (Lagrange-multiplier) tests** [@anselin1996simple], whose robust versions
+isolate lag dependence from error dependence while controlling for the other. They
+point clearly at **error, not lag**: the spatial-error statistic is **21.57
+($p \approx 3.4\times10^{-6}$)** while the spatial-lag statistic is a
+non-significant **1.92 ($p = 0.17$)**.
+
+```r
+rs_full_capture <- capture_warnings(spdep::lm.RStests(
+  ols_full, model_lw, zero.policy = ZERO_POLICY, test = "all", spChk = TRUE
+))
+
+sar_full_capture <- capture_warnings(spatialreg::lagsarlm(
+  full_formula, data = spatial_data, listw = model_lw,
+  method = "eigen", zero.policy = ZERO_POLICY, quiet = TRUE
+))
+sem_full_capture <- capture_warnings(spatialreg::errorsarlm(
+  full_formula, data = spatial_data, listw = model_lw,
+  method = "eigen", zero.policy = ZERO_POLICY, quiet = TRUE
+))
+```
+
+Both spatial models are fit with identical terms, the same sample, and the same
+row-standardized Queen-contiguity weights, so they are directly comparable. The
+distinction between them is substantive:
+
+- A **spatial-lag (SAR)** model says a tract's access depends on its *neighbors'
+  access* — a spillover, captured by the parameter **$\rho$** (rho).
+- A **spatial-error (SEM)** model says the *unmodeled shocks* are spatially
+  correlated — omitted, spatially smooth factors — captured by **$\lambda$**
+  (lambda).
+
+By AIC, **SEM wins**: OLS **-609.4**, SAR **-728.4**, SEM **-750.4** (lower is
+better). The fitted parameters are **SAR $\rho = 0.380$** and **SEM
+$\lambda = 0.464$**, and the SEM's filtered-innovation residual Moran's I falls to
+**-0.010** — the spatial signal is absorbed. The reading is that the dependence
+lives in the errors (things we did not measure that vary smoothly over space),
+not in a genuine access spillover. It is still a descriptive model.
+
+## Spatial+ specification audit
+
+A sharper worry remains: several covariates are *themselves* spatially smooth, so
+their coefficients may be confounded with the spatial trend. `scripts/05-4_spec_sensitivity.R`
+runs the **Spatial+** probe of @dupont2022spatialplus. The idea is a two-stage
+residualization: first regress each predictor on a thin-plate spatial smooth
+(an `mgcv` GAM over the tract centroid coordinates), keep the residual — the part
+of the predictor that is *not* spatially smooth — and only then fit the outcome
+model on those residuals. This separates each predictor's spatially-smooth
+component from its local variation.
+
+```r
+make_tp_formula <- function(response, linear_terms = character(), k = 100L) {
+  smooth_term <- sprintf(
+    "s(easting_centered_km, northing_centered_km, bs = 'tp', k = %d)",
+    as.integer(k)
+  )
+  rhs <- paste(c(smooth_term, linear_terms), collapse = " + ")
+  stats::as.formula(paste(response, "~", rhs), env = baseenv())
+}
+```
+
+The size of that smooth basis, `k`, is prespecified at 100 (with `k = 50` and
+`k = 150` as sensitivities). And here the audit turns on itself.
+
+::: {.callout-important}
+**Honest limitation — the primary basis fails its own adequacy check.** The
+prespecified `k = 100` outcome smooth does **not** capture the spatial surface:
+its **k-index is 0.858** (below the 0.90 rule of thumb) with a **k-check
+$p \approx 0$**, which the code labels `basis_inadequacy_signal`. A post-hoc
+diagnostic at **`k = 250` still flags 11 of the 15 stage-1 predictor smooths**, so
+enlarging the basis does not rescue it. Consequently the Spatial+
+**coefficient-level claims are not robust**; only the qualitative pattern
+(geography dominant, socioeconomic covariates secondary, signs mostly stable
+across specifications) is reportable. The stage-1 residualization uncertainty is
+also not propagated into the stage-2 standard errors. The package reports this
+failure rather than hiding it — `k = 250` is a diagnostic, not a chosen
+replacement — and flags the deeper basis question for follow-up work.
+:::
+
+The flag itself is computed transparently, so the limitation is auditable rather
+than asserted:
+
+```r
+basis_adequacy_flag <- if (
+    k_check_p <= .05 &&
+      (k_index < .90 || edf_fraction_of_k_prime >= .90)) {
+  "basis_inadequacy_signal"
+} else if (k_check_p <= .05) {
+  "basis_caution_signal"
+} else {
+  "no_strong_inadequacy_signal"
+}
+```
+
+The cross-specification coefficient plot lays the three specifications side by
+side so you can see exactly which coefficients hold their sign and which do not.
+
+![Figure 2. Cross-specification coefficients — OLS, Queen-W SEM, and Spatial+ (k=100) on identical terms and sample.](assets/figures/fig2-coefficients.png)
+
+With the models built and their limits stated, the
+[figures and tables chapter](09-figures-and-tables.qmd) shows how every published
+display is assembled from these frozen artifacts.

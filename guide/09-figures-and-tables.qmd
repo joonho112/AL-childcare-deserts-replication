@@ -1,0 +1,167 @@
+# Reproducing the figures and tables (Phase 6)
+
+By the time the pipeline reaches Phase 6, every result the paper reports already
+exists — as frozen analytic objects in `data/analytic/` and as rows in the
+headline registry `outputs/key_numbers.csv`. Phase 6 does something deliberately
+narrow: it turns those settled numbers into the paper's figures and tables
+**without recomputing any of them**. That constraint is the whole point. A
+figure or a table cannot quietly drift away from the analysis, because it is
+never allowed to redo the analysis — it only draws what is already frozen.
+
+This chapter explains how the two production scripts enforce that discipline,
+gives you the crosswalk from this package's figure numbers to the paper's, and
+tells you where the shipped results live.
+
+## How the figures are built
+
+`scripts/06-2_publication_figures.R` renders `F1`–`F8`. It reads only two kinds
+of input: the finalized canonical analytic objects from Phases 2–5 (the
+classified deserts, the urban–rural summary, the agreement and discordance
+tables, the regression models) and the frozen `key_numbers.csv` registry. It
+computes no new statistic of its own.
+
+Two mechanisms keep it honest. First, it **hash-pins every upstream object.**
+The script carries the SHA-256 it expects for each input and refuses to run
+against anything else:
+
+```r
+EXPECTED_INPUT_SHA256 <- c(
+  "02_deserts_classified.rds" = "3342d7d5b6abcdaf2bae4ac108603910494ee18435b94598c076611e46281a18",
+  "03_urban_rural.rds"        = "d5a26b81ba1c5c25e1101bd7efa6e9a924d0f1be4b1a1dc0bc2b05e3d4154417",
+  ...
+)
+```
+
+Every input is digested at load time and compared against this table (recorded
+in the `source_qa` audit), so a figure built here is provably a figure of the
+exact analytic bytes the paper was written from. Second, any number that appears
+*as a number* — a desert count in a subtitle, a correlation in an annotation —
+is pulled from the registry through a single guarded accessor, never retyped:
+
+```r
+key_value <- function(key) {
+  values <- key_numbers$value[key_numbers$key == key]
+  stop_unless(length(values) == 1L, paste0("Missing or duplicated key number: ", key))
+  as.numeric(values)
+}
+```
+
+Each figure is then written twice by `p01_save_figure()`: a one-page **vector
+PDF** for the manuscript and a **300-dpi PNG** for previewing. The PDF is
+normalized with Ghostscript (stripping wall-clock timestamps) so that identical
+chart data and identical code produce a byte-identical PDF; the PNG is rendered
+through `ragg` at exactly 300 dpi. A final QA pass reconciles every plotted
+display value against its source (112 figure-value checks plus 8 source-hash
+checks) before the script reports:
+
+```r
+message("Step 6.2 rendered F1-F8 (deterministic vector PDF + 300-dpi PNG).")
+```
+
+## The figure crosswalk
+
+The paper's six display figures ship as their own files in
+`outputs/figures/paper/` (`fig1-access-map.pdf` … `fig6-stability.pdf`), rendered
+by `figures-src/build_figures.R`. The pipeline script `06-2` builds an **analytic
+twin** of each from the same frozen objects, numbered `F1`–`F8` in pipeline order.
+The table below moves between the two numbering systems; the "What it shows"
+column is the verified content of each file, so you can confirm any row by opening
+it.
+
+| Paper figure | What it shows | Shipped file | Analytic twin |
+|---|---|---|---|
+| **Figure 1** | Child care access under E2SFCA, by tract | `fig1-access-map.pdf` | `F1` |
+| **Figure 2** | Community-characteristic coefficients across specifications | `fig2-coefficients.pdf` | `F8` |
+| **Figure 3** | Three-method desert maps at the common 0.33 threshold | `fig3-method-maps.pdf` | `F2` |
+| **Figure 4** | Where PPR and E2SFCA disagree (the discordance map) | `fig4-discordance.pdf` | `F6` |
+| **Figure 5** | Desert prevalence across thresholds and catchment sizes | `fig5-sensitivity.pdf` | `F5` |
+| **Figure 6** | Designation stability — always / threshold-sensitive / never desert (519 / 370 / 520 tracts) | `fig6-stability.pdf` | — |
+
+Paper **Figure 6** is the one numbered display with no `F`-numbered pipeline
+twin; its partition is also reported in **Table 4** and the `stability_*` registry
+keys. The remaining `06-2` figures are **additional pipeline figures** that
+support the analysis without being numbered main-text displays — `F3`
+(accessibility-score distributions, shown in the [Overview](01-overview.qmd)),
+`F4` (the PPR-versus-E2SFCA agreement scatter that accompanies the `F6`
+discordance map), and `F7` (the rural/urban desert gap). Their journal-styled
+supplementary counterparts ship alongside the numbered figures as the
+`F-`prefixed PDFs in `outputs/figures/paper/`.
+`verification/reproduction-map.csv` records the paper file and its analytic twin
+for every display item, so the two can never drift.
+
+## How the tables are built
+
+`scripts/06-3_publication_tables.R` renders `T1`–`T6` under the same rules:
+canonical inputs only, hash-pinned, nothing recomputed. Each table is emitted as
+both a LaTeX `.tex` source for the manuscript and an `.html` preview through one
+render helper —
+
+```r
+t1_paths <- p01_table_render_pair(t1, "T1", OUTPUT_DIRECTORY)
+```
+
+— and then **every numeric cell is reconciled** against the artifact it came
+from. The audit checks 866 individual display cells plus 66 aggregate values, so
+no figure in a table can differ from the frozen analysis by even a rounding
+step. The specification-sensitivity table `T5` additionally pins the
+independently audited Step 5.4 SHA-256 (`EXPECTED_SPEC_SENSITIVITY_SHA256`)
+before it will render.
+
+The six tables are:
+
+| Table | Contents | Paper |
+|---|---|---|
+| `T1` | Supply, demand, and access descriptives (overall / urban / rural) | Table 1 |
+| `T2` | Desert prevalence by measure (PPR, 2SFCA, E2SFCA) | Table 2 |
+| `T3` | Method agreement — correlation, raw agreement, and kappa with bootstrap CIs | Table 3 |
+| `T4` | Designation stability (always / threshold-sensitive / never desert) | Table 4 |
+| `T5` | Cross-specification models (OLS / SAR / SEM / Spatial+) | Table 5 |
+| `T6` | The 67-county appendix | Table 6 |
+
+## Where the shipped results live
+
+Everything Phase 6 produces is committed:
+
+- **`outputs/figures/paper/`** — the paper's numbered display figures
+  (`fig1-access-map.pdf` … `fig6-stability.pdf`) plus the supplementary
+  `F-`prefixed figures, rendered by `figures-src/build_figures.R`.
+- **`outputs/figures/`** — the `06-2` analytic twins `F1`–`F8`, each as a vector
+  `.pdf` and a 300-dpi `.png`.
+- **`outputs/tables/`** — `T1`–`T6` as `.tex` and `.html`, alongside the
+  aggregate result CSVs the tables draw from.
+
+To trace any display item back to its origin, open
+**`verification/reproduction-map.csv`**. Each row names a target (a figure or a
+table), the script that builds it, and the registry key or canonical artifact
+behind it — so you can walk from a number in the paper to the exact line of the
+frozen analysis that produced it.
+
+::: {.callout-important}
+The pipeline also builds **interactive Leaflet maps**
+(`scripts/06-1_leaflet_maps.R`), but these are **not shipped** in the public
+package. They plot licensed-provider point locations — the Melissa-geocoded
+rooftop coordinates — which are commercial, single-use data that cannot be
+redistributed. The static figures above deliberately map only tract-level
+results on public census geography, which is why they *can* ship. See
+[Data and access](03-data-and-access.qmd) for the full reasoning.
+:::
+
+## A few figures, in place
+
+Here are three of the shipped displays. Each is drawn only from a hash-pinned
+analytic object, and every number printed on it comes from `key_numbers.csv`.
+
+![Paper Figure 1 — child care access under the primary E2SFCA measure, by census tract. Deserts (severe desert plus desert) concentrate in rural Alabama. Shown here as the analytic twin `F1`; the paper file is `fig1-access-map.pdf`.](assets/figures/F1.png)
+
+![Paper Figure 4 — where the container measure (PPR) and the primary measure (E2SFCA) disagree: 287 tracts are deserts only under PPR, 102 only under E2SFCA. Shown here as the analytic twin `F6`; the paper file is `fig4-discordance.pdf`.](assets/figures/F6.png)
+
+![Paper Figure 2 — community-characteristic coefficients across the OLS, SEM, and Spatial+ specifications for the same log(1 + E2SFCA) outcome. The Spatial+ estimand is deliberately kept distinct and no causal comparison is drawn. Shown here as the analytic twin `F8`; the paper file is `fig2-coefficients.pdf`.](assets/figures/F8.png)
+
+## Where to go next
+
+You have now seen how every displayed result is drawn — never recomputed — from
+the frozen analysis. The final chapter, [Reproducibility](10-reproducibility.qmd),
+opens up the machinery that makes "frozen" mean something: the single-source-of-truth
+registry, the deterministic rebuild-and-audit spine, the seeds and projections
+and the pinned routing engine, and the one integrity check you can run yourself
+in a few seconds.

@@ -1,0 +1,69 @@
+# Data and access
+
+This chapter is the plain-language companion to [`data/DATA_ACCESS.md`](https://github.com/joonho112/AL-childcare-deserts-replication/blob/main/data/DATA_ACCESS.md). That file is the precise contract — every path, version, checksum, and column your extracts must satisfy. This chapter explains *why* the package is built the way it is: why it ships code and results but no data, what each input is, and what a legitimate researcher would actually do to obtain the restricted pieces.
+
+If all you want is to read the methods and verify the shipped results, you need nothing here. That is [Track A](02-getting-started.qmd), and it is the default. Everything in this chapter is for the reader who wants to re-run the analysis end to end.
+
+## Why this package ships code and results, not data
+
+The analysis rests on two restricted inputs. One is **confidential** government administrative data; the other is a **commercial, single-use** product. Neither may be redistributed under the terms that govern it. Rather than ship a crippled or de-identified stand-in and hope it is close enough, the package draws a bright line: it commits all the code, all the results, and all the provenance to git, and none of the source data. You can therefore audit every method and confirm every number without holding any confidential record — and you can still reproduce the whole pipeline yourself once you obtain the inputs through the proper channels.
+
+Everything the pipeline reads splits into three groups: the restricted **supply** data (who provides care, and where), the restricted **geocoding** (the coordinates that place each provider), and the **public** demographic and geographic data (how many children live where, and how the roads connect them).
+
+## The supply side: the restricted DHR provider registry
+
+Alabama's child care supply comes from the **Department of Human Resources (DHR)** administrative registry of licensed and license-exempt programs — a statewide snapshot (the study used one dated 2025-09-12) recording, for each program, its type, licensed capacity, ages served, hours of operation, and quality (QRIS) rating. In the pipeline this arrives as the object `programs_all`: **2,167 records**, narrowing to **2,164 analytic providers** and **117,062 licensed day slots** (the "supply" numerator for every accessibility measure). No direct identifier survives into the analysis — facility names, addresses, phones, personnel, and license numbers are dropped at the very first step (see [Data preparation](04-data-preparation.qmd)).
+
+The registry was shared with the University of Alabama under a Federal Demonstration Partnership one-way Data Transfer and Use Agreement, and it is confidential under Alabama law (Ala. Code § 38-2-6).
+
+::: {.callout-important}
+**The DHR registry cannot be redistributed, and neither may you redistribute it if you obtain it.** The agreement bars the recipient from disclosing, releasing, selling, renting, loaning, or otherwise granting any third party access to the data without DHR's prior written consent, and personally identifiable information may not be released for any purpose. No third-party collaborators are permitted on the data. That is why this package cannot include the registry — not an oversight, but the terms.
+:::
+
+Access is granted case by case by the data owner, not through an open portal. A researcher seeking equivalent data would (1) contact the Alabama DHR Child Care Services Division — the CCDF Lead Agency program office — and the study's authors, who can describe the arrangement and route you to the current data steward; (2) execute a data use agreement naming an institutional principal investigator, mirroring the single-project, no-redistribution terms above; (3) obtain human-subjects (IRB) approval before receiving any records; and (4) receive the data by secure transfer. DHR is the source of the data; its provision implies no endorsement of any analysis or conclusion.
+
+If you are replicating the *method* in another state, note that some states publish licensed-provider lists as open records. A public licensing export plus a geocoder may be enough to build a comparable supply layer without a restricted agreement. In Alabama, the DHR file used here is not open.
+
+## The geography: the restricted Melissa geocoding
+
+Provider street addresses were geocoded to rooftop latitude/longitude by **Melissa** (melissa.com), a commercial vendor, so that each provider could be placed on the road network for travel-time routing (about 97% matched automatically; the rest were placed manually). These coordinates arrive as `programs_sf` — **2,164 provider points** — and they drive every distance and catchment calculation in the study. The coordinates *are* the Melissa product.
+
+::: {.callout-important}
+**The Melissa coordinates, and every layer derived from them at provider resolution, are withheld.** The data were licensed for one-time rental use only and "may not be used for building or integrating into any other databases." That term forbids redistributing the coordinates or publishing them as a derived map layer — so the provider point layer, the origin–destination travel-time matrix, the isochrones, and the interactive leaflet maps are all excluded from this package, even though their attributes are otherwise non-identifying. Any file that would place a provider at sub-tract resolution stays out.
+:::
+
+You have two ways to reproduce the geocoding. You can **purchase geocoding from Melissa** under your own license and geocode your address list — this reproduces the study's precision most closely, and redistribution then follows Melissa's terms, not this package's. Or you can **substitute a free geocoder**: the US Census Geocoder (<https://geocoding.geo.census.gov>) or a Nominatim/OpenStreetMap geocoder will place most addresses at no cost. Expect a lower match rate and coarser precision — the authors moved to Melissa precisely because an open-geocoder pass left roughly **15% of addresses unmatched or low-confidence**. Document your geocoder and match rate, because access scores near a catchment boundary can shift with coordinate precision.
+
+## The public inputs
+
+Everything else is public and re-fetchable. The pipeline reads frozen local copies for exact reproducibility, but each is re-derivable from its source, with versions, URLs, and checksums recorded in [`provenance/source_manifest.csv`](https://github.com/joonho112/AL-childcare-deserts-replication/blob/main/provenance/source_manifest.csv) and [`provenance/routing_metadata.csv`](https://github.com/joonho112/AL-childcare-deserts-replication/blob/main/provenance/routing_metadata.csv).
+
+- **ACS 2019–2023 5-year estimates** (table `B01001` under-5 counts plus 12 socioeconomic covariates, with margins of error), pulled from the US Census Bureau API via `tidycensus`. This is the demand side.
+- **2020 Census tracts** (`cb_2020_01_tract_500k`) — the 1,436-tract spatial universe.
+- **2020 Census urban areas** (`UAC20`) — the basis for the ≥50%-overlap urban/rural split.
+- **2020 Census tract mean centers of population** — the routing origins.
+- **The Geofabrik Alabama OpenStreetMap extract** (`alabama-260701.osm.pbf`, OSM data 2026-07-01) — the road network, routed with **OSRM v26.7.3**.
+
+### The Census API key never leaves the process
+
+The demand and covariate steps authenticate to the Census API with your own free key (from <https://api.census.gov/data/key_signup.html>). Set it as the `CENSUS_API_KEY` environment variable or point `P01_CENSUS_KEY_PATH` at a local file. The key is read into the running R process, registered with `install = FALSE`, and removed — it is never printed, never serialized, and never written to any output:
+
+```r
+census_key <- read_protected_census_key(PATH_CENSUS_KEY)
+suppressMessages(
+  tidycensus::census_api_key(census_key, install = FALSE, overwrite = TRUE)
+)
+rm(census_key)
+```
+
+Do not commit the key.
+
+## A forthcoming middle path
+
+The paper commits to depositing a **de-identified, tract-level derived dataset** — accessibility scores, desert classifications, and stability categories by census tract — sufficient to reproduce the downstream results, once DHR has reviewed it. That review has not yet happened, so the deposit is not in this package. When it is posted, its DOI will be added here and to the `README`, opening a "reproduce-downstream-only" path that needs neither the DHR registry nor the Melissa coordinates.
+
+## Where to send data requests
+
+Questions about **this package or its reproduction** go to the corresponding author, JoonHo Lee (jlee296@ua.edu). Requests to **obtain the DHR administrative data** should go through the corresponding author, JoonHo Lee (jlee296@ua.edu), to the **Alabama DHR Child Care Services Division** under an appropriate data use agreement. (This guide deliberately does not publish individual DHR staff contacts; the authors can route you to the current steward.) Questions about **Melissa data** go to the vendor. Redistribution of any restricted input is governed by the terms of its provider, not by this package's MIT code license.
+
+With the inputs and their contract understood, the next chapter walks through the code that turns them into privacy-minimized analytic frames: [Data preparation](04-data-preparation.qmd).

@@ -1,0 +1,34 @@
+field,value
+routing_engine,Open Source Routing Machine (OSRM)
+routing_backend_version,v26.7.3
+routing_algorithm,MLD (multi-level Dijkstra)
+routing_service,"table/v1/driving; annotations=duration,distance"
+routing_profile,car.lua
+routing_profile_sha256,48bbb716c2b68ce6803a11a4151fcac050c6ea8240295e7dde111f15f8bd3984
+graph_build_manifest_sha256,d2292aa5e9a102146a3791d22e8dcaf168648157652807ccefc1edfc205dbd6f
+graph_artifact_manifest_sha256,05eb5e09630ce96fe4fea41ace38f0521dee7f80ec080c907a4f15da3c12e871
+pbf_source,Geofabrik Alabama fixed extract
+pbf_source_page,https://download.geofabrik.de/north-america/us/alabama.html
+pbf_direct_file,https://download.geofabrik.de/north-america/us/alabama-260701.osm.pbf
+pbf_md5,04347a351cbf464e507978720d61a797
+pbf_sha256,7a570fa1db7c5d9ce83cad9c02f9ed1f9093beef0d9738d4d9f5a9c5c6b2477c
+pbf_osm_data_timestamp_utc,2026-07-01T20:22:00Z
+census_source_page,https://www.census.gov/geographies/reference-files/2020/geo/2020-centers-population.html
+census_direct_file,https://www2.census.gov/geo/docs/reference/cenpop2020/tract/CenPop2020_Mean_TR01.txt
+census_file_last_modified_utc,2021-11-16T14:38:39Z
+census_file_md5,19c82ddf4dccdeabd9aa9c5a33d64a34
+census_file_sha256,fbd40485769237cfa65343bda3b667eca39692b9f31252ba1b79ccb540561e2c
+origin_definition,2020 Census tract mean center of population
+destination_definition,DHR licensed-provider curated point (restricted; see source_manifest.csv)
+coordinate_reference_system_routing,EPSG:4326 longitude/latitude supplied to OSRM
+coordinate_reference_system_distance,s2 geodesic distance on EPSG:4326
+uniform_prefilter_km,165
+step2.5_maximum_catchment_minutes,60
+qa_outside_buffer_range_km,"(165, 573.9229576]"
+qa_long_tail_minutes,90
+osrm_table_fallback_speed,not used; null durations remain explicit unreachable records
+extract_boundary_limitation,"Alabama-only extract can truncate a route that leaves and re-enters the state; no undocumented Geofabrik boundary buffer is assumed."
+routing_fingerprint_sha256,71545a531d554933de909f863a85dcae1b477a86f56deb8e55fec780f655b350
+batch_locations,50 origins + up to 50 destinations (OSRM max-table-size=100)
+retry_policy,"Up to 4 attempts with deterministic 0.25, 0.50, 0.75 second backoff"
+run_completed_utc,2026-07-16 03:58:55 UTC

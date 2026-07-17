@@ -1,0 +1,2 @@
+n_subjects,n_raters,observed_agreement,expected_agreement,fleiss_kappa,package_fleiss_kappa,package_conger_exact_kappa_diagnostic,prevalence_desert_ratings,ci_low,ci_high,ci_method
+1409,3,0.7785663591199432,0.5010860203445031,0.5561686985941784,0.5561686985941988,0.5605100762928562,0.5233025786609888,0.5231606912863386,0.5892898730346923,"nonparametric percentile bootstrap, B=2000"

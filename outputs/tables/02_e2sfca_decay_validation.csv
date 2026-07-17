@@ -1,0 +1,57 @@
+validation,minutes,expected_weight,actual_weight,pass,note
+plan_literal_v1.5.0,0,1,1,TRUE,"Uncorrected plan call; package prepends weight 1 and changes at each step, so this is intentionally expected to fail some test points."
+plan_literal_v1.5.0,4.999999,1,1,TRUE,"Uncorrected plan call; package prepends weight 1 and changes at each step, so this is intentionally expected to fail some test points."
+plan_literal_v1.5.0,5,1,1,TRUE,"Uncorrected plan call; package prepends weight 1 and changes at each step, so this is intentionally expected to fail some test points."
+plan_literal_v1.5.0,5.000000000000001,0.68,1,FALSE,"Uncorrected plan call; package prepends weight 1 and changes at each step, so this is intentionally expected to fail some test points."
+plan_literal_v1.5.0,7.5,0.68,1,FALSE,"Uncorrected plan call; package prepends weight 1 and changes at each step, so this is intentionally expected to fail some test points."
+plan_literal_v1.5.0,9.999999,0.68,1,FALSE,"Uncorrected plan call; package prepends weight 1 and changes at each step, so this is intentionally expected to fail some test points."
+plan_literal_v1.5.0,10,0.68,0.68,TRUE,"Uncorrected plan call; package prepends weight 1 and changes at each step, so this is intentionally expected to fail some test points."
+plan_literal_v1.5.0,10.000000000000002,0.22,0.68,FALSE,"Uncorrected plan call; package prepends weight 1 and changes at each step, so this is intentionally expected to fail some test points."
+plan_literal_v1.5.0,12.5,0.22,0.68,FALSE,"Uncorrected plan call; package prepends weight 1 and changes at each step, so this is intentionally expected to fail some test points."
+plan_literal_v1.5.0,14.999999,0.22,0.68,FALSE,"Uncorrected plan call; package prepends weight 1 and changes at each step, so this is intentionally expected to fail some test points."
+plan_literal_v1.5.0,15,0.22,0.22,TRUE,"Uncorrected plan call; package prepends weight 1 and changes at each step, so this is intentionally expected to fail some test points."
+plan_literal_v1.5.0,15.000000000000002,0,0.22,FALSE,"Uncorrected plan call; package prepends weight 1 and changes at each step, so this is intentionally expected to fail some test points."
+plan_literal_v1.5.0,15.000001,0,0.22,FALSE,"Uncorrected plan call; package prepends weight 1 and changes at each step, so this is intentionally expected to fail some test points."
+plan_literal_v1.5.0,16,0,0.22,FALSE,"Uncorrected plan call; package prepends weight 1 and changes at each step, so this is intentionally expected to fail some test points."
+corrected_right_closed,0,1,1,TRUE,Package steps shifted one representable double upward; package weights are 0.68/0.22/0.
+corrected_right_closed,4.999999,1,1,TRUE,Package steps shifted one representable double upward; package weights are 0.68/0.22/0.
+corrected_right_closed,5,1,1,TRUE,Package steps shifted one representable double upward; package weights are 0.68/0.22/0.
+corrected_right_closed,5.000000000000001,0.68,0.68,TRUE,Package steps shifted one representable double upward; package weights are 0.68/0.22/0.
+corrected_right_closed,7.5,0.68,0.68,TRUE,Package steps shifted one representable double upward; package weights are 0.68/0.22/0.
+corrected_right_closed,9.999999,0.68,0.68,TRUE,Package steps shifted one representable double upward; package weights are 0.68/0.22/0.
+corrected_right_closed,10,0.68,0.68,TRUE,Package steps shifted one representable double upward; package weights are 0.68/0.22/0.
+corrected_right_closed,10.000000000000002,0.22,0.22,TRUE,Package steps shifted one representable double upward; package weights are 0.68/0.22/0.
+corrected_right_closed,12.5,0.22,0.22,TRUE,Package steps shifted one representable double upward; package weights are 0.68/0.22/0.
+corrected_right_closed,14.999999,0.22,0.22,TRUE,Package steps shifted one representable double upward; package weights are 0.68/0.22/0.
+corrected_right_closed,15,0.22,0.22,TRUE,Package steps shifted one representable double upward; package weights are 0.68/0.22/0.
+corrected_right_closed,15.000000000000002,0,0,TRUE,Package steps shifted one representable double upward; package weights are 0.68/0.22/0.
+corrected_right_closed,15.000001,0,0,TRUE,Package steps shifted one representable double upward; package weights are 0.68/0.22/0.
+corrected_right_closed,16,0,0,TRUE,Package steps shifted one representable double upward; package weights are 0.68/0.22/0.
+observed_exact_boundary_5,5,1,1,TRUE,4 observed routed OD pairs exactly at boundary
+observed_exact_boundary_5,5,1,1,TRUE,4 observed routed OD pairs exactly at boundary
+observed_exact_boundary_5,5,1,1,TRUE,4 observed routed OD pairs exactly at boundary
+observed_exact_boundary_5,5,1,1,TRUE,4 observed routed OD pairs exactly at boundary
+observed_exact_boundary_10,10,0.68,0.68,TRUE,8 observed routed OD pairs exactly at boundary
+observed_exact_boundary_10,10,0.68,0.68,TRUE,8 observed routed OD pairs exactly at boundary
+observed_exact_boundary_10,10,0.68,0.68,TRUE,8 observed routed OD pairs exactly at boundary
+observed_exact_boundary_10,10,0.68,0.68,TRUE,8 observed routed OD pairs exactly at boundary
+observed_exact_boundary_10,10,0.68,0.68,TRUE,8 observed routed OD pairs exactly at boundary
+observed_exact_boundary_10,10,0.68,0.68,TRUE,8 observed routed OD pairs exactly at boundary
+observed_exact_boundary_10,10,0.68,0.68,TRUE,8 observed routed OD pairs exactly at boundary
+observed_exact_boundary_10,10,0.68,0.68,TRUE,8 observed routed OD pairs exactly at boundary
+observed_exact_boundary_15,15,0.22,0.22,TRUE,16 observed routed OD pairs exactly at boundary
+observed_exact_boundary_15,15,0.22,0.22,TRUE,16 observed routed OD pairs exactly at boundary
+observed_exact_boundary_15,15,0.22,0.22,TRUE,16 observed routed OD pairs exactly at boundary
+observed_exact_boundary_15,15,0.22,0.22,TRUE,16 observed routed OD pairs exactly at boundary
+observed_exact_boundary_15,15,0.22,0.22,TRUE,16 observed routed OD pairs exactly at boundary
+observed_exact_boundary_15,15,0.22,0.22,TRUE,16 observed routed OD pairs exactly at boundary
+observed_exact_boundary_15,15,0.22,0.22,TRUE,16 observed routed OD pairs exactly at boundary
+observed_exact_boundary_15,15,0.22,0.22,TRUE,16 observed routed OD pairs exactly at boundary
+observed_exact_boundary_15,15,0.22,0.22,TRUE,16 observed routed OD pairs exactly at boundary
+observed_exact_boundary_15,15,0.22,0.22,TRUE,16 observed routed OD pairs exactly at boundary
+observed_exact_boundary_15,15,0.22,0.22,TRUE,16 observed routed OD pairs exactly at boundary
+observed_exact_boundary_15,15,0.22,0.22,TRUE,16 observed routed OD pairs exactly at boundary
+observed_exact_boundary_15,15,0.22,0.22,TRUE,16 observed routed OD pairs exactly at boundary
+observed_exact_boundary_15,15,0.22,0.22,TRUE,16 observed routed OD pairs exactly at boundary
+observed_exact_boundary_15,15,0.22,0.22,TRUE,16 observed routed OD pairs exactly at boundary
+observed_exact_boundary_15,15,0.22,0.22,TRUE,16 observed routed OD pairs exactly at boundary
